@@ -1,141 +1,878 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- ===== CHANGE: your name + what you do (shows in browser tab) ===== -->
-  <title>Your Name — Portfolio</title>
-  <meta name="description" content="Portfolio of Your Name — short description of what you do." />
-  <link rel="stylesheet" href="style.css" />
+  <title>Harrison Ruff | Robotics Systems &amp; Vision Integrator — FDE Portfolio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            base: '#0b0f14',
+            surface: '#111720',
+            surface2: '#161e2a',
+            borderc: '#1f2b3a',
+            accent: '#38bdf8',
+            amberc: '#f59e0b',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Industrial blueprint subtle grid background */
+    body {
+      background-color: #0b0f14;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+      color: #e2e8f0;
+    }
+
+    /* Subtle glass panel */
+    .panel {
+      background: linear-gradient(180deg, rgba(17, 23, 32, 0.92) 0%, rgba(13, 18, 25, 0.96) 100%);
+      border: 1px solid #1f2b3a;
+    }
+
+    /* Custom range slider for HMI Speed Override */
+    input[type="range"].hmi-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #1f2b3a;
+      outline: none;
+    }
+    input[type="range"].hmi-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0b0f14;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+    input[type="range"].hmi-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0b0f14;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    /* Status pulse animations */
+    @keyframes pulse-green {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    }
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+      50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+    }
+    @keyframes pulse-amber {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    .dot-running { animation: pulse-green 1.8s infinite; }
+    .dot-fault { animation: pulse-red 1s infinite; }
+    .dot-recovering { animation: pulse-amber 1.2s infinite; }
+
+    /* Custom scrollbar for event log */
+    .log-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .log-scroll::-webkit-scrollbar-track {
+      background: #0b0f14;
+    }
+    .log-scroll::-webkit-scrollbar-thumb {
+      background: #253447;
+      border-radius: 9999px;
+    }
+  </style>
 </head>
-<body>
 
-  <!-- ===== NAV ===== -->
-  <nav class="nav">
-    <a class="nav-brand" href="#top">YourName</a>
-    <div class="nav-links">
-      <a href="#about">About</a>
-      <a href="#projects">Projects</a>
-      <a href="#contact">Contact</a>
-      <a class="nav-cta" href="#contact">Hire me</a>
-    </div>
-  </nav>
+<body class="font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden">
 
-  <!-- ===== HERO ===== -->
-  <header class="hero" id="top">
-    <p class="hero-kicker">Hi, my name is</p>
-    <!-- ===== CHANGE: your name ===== -->
-    <h1 class="hero-name">Your Name.</h1>
-    <!-- ===== CHANGE: your tagline / what you build ===== -->
-    <h2 class="hero-tagline">I build things for the web.</h2>
-    <p class="hero-blurb">
-      A short paragraph about you, what you do, and what you're looking for.
-      Keep it to two or three sentences — this is the elevator pitch.
-    </p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#projects">View my work</a>
-      <a class="btn btn-ghost" href="#contact">Get in touch</a>
+  <!-- ======================== TOP NAV BAR ======================== -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-[#0b0f14]/85 border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-400/30 flex items-center justify-center text-sky-400 font-mono font-bold text-sm">HR</span>
+        <span class="font-semibold tracking-tight text-slate-100 group-hover:text-sky-300 transition-colors">Harrison Ruff</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm text-slate-400">
+        <a href="#metrics" class="hover:text-sky-300 transition-colors">Metrics</a>
+        <a href="#architecture" class="hover:text-sky-300 transition-colors">Architecture</a>
+        <a href="#hmi" class="hover:text-sky-300 transition-colors">Interactive HMI</a>
+        <a href="#stack" class="hover:text-sky-300 transition-colors">Tech Stack</a>
+        <a href="#contact" class="hover:text-sky-300 transition-colors">Contact</a>
+      </nav>
+
+      <a href="#hmi" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-sky-500/10 text-sky-300 border border-sky-400/30 hover:bg-sky-500/20 transition-colors whitespace-nowrap">
+        Launch Live HMI
+      </a>
     </div>
   </header>
 
-  <!-- ===== ABOUT ===== -->
-  <section class="section" id="about">
-    <h3 class="section-title">About me</h3>
-    <div class="section-body">
-      <p>
-        <!-- ===== CHANGE: write your own bio ===== -->
-        Replace this with your story. Who you are, what you're good at, what
-        drives you, and what you're working on right now. Two or three short
-        paragraphs is plenty.
-      </p>
-      <p>
-        A second paragraph works well here — maybe your background, how you got
-        into this, or something interesting that makes you memorable.
-      </p>
-    </div>
-  </section>
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16 sm:space-y-20">
 
-  <!-- ===== PROJECTS ===== -->
-  <section class="section" id="projects">
-    <h3 class="section-title">Projects</h3>
-    <div class="grid">
-      <!-- ===== CHANGE: duplicate / edit these cards for each project ===== -->
-      <article class="card">
-        <div class="card-top">
-          <span class="card-folder">/</span>
-          <div class="card-links">
-            <a href="#" aria-label="GitHub repo" title="Repo">&#xE0A0;</a>
-            <a href="#" aria-label="Live site" title="Live">&#x2197;</a>
+    <!-- ======================== 1. HERO SECTION ======================== -->
+    <section class="relative">
+      <!-- Subtle NDA Badge -->
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-mono mb-6">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <span>NDA-Safe Portfolio — Telemetry &amp; CAD sanitized; live HMI runs simulated state machine.</span>
+      </div>
+
+      <div class="space-y-5 max-w-4xl">
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
+          Harrison Ruff
+        </h1>
+        <p class="text-lg sm:text-2xl font-medium text-sky-400">
+          Robotics Systems &amp; Vision Integrator <span class="text-slate-600 mx-1">|</span> Forward Deployed Engineering
+        </p>
+        <p class="text-xs sm:text-sm font-mono text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>Charlotte, NC / Rock Hill, SC Metro</span>
+          <span class="text-slate-600">•</span>
+          <span>Open to 40–80% Travel</span>
+          <span class="text-slate-600">•</span>
+          <span>U.S. Citizen</span>
+        </p>
+
+        <p class="text-slate-300 text-base sm:text-lg leading-relaxed pt-2 max-w-3xl">
+          Hands-on robotics integrator specializing in <span class="text-white font-medium">zero-to-one deployment</span> of
+          random bin-picking cells, camera-to-robot <span class="text-white font-medium">coordinate transformations</span>,
+          <span class="text-white font-medium">messy-world edge case mitigation</span> (machining oil, chips, overhanging geometry),
+          and <span class="text-white font-medium">rapid MVP prototyping</span>—from custom 3D-printed EOAT to browser-based multi-robot Web HMIs.
+        </p>
+
+        <!-- CTAs & Contact links -->
+        <div class="flex flex-wrap items-center gap-3 pt-4">
+          <a href="#hmi" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-all shadow-lg shadow-sky-500/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Interactive Cell HMI
+          </a>
+
+          <a href="#architecture" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-surface2 hover:bg-[#1d2838] text-slate-100 border border-borderc font-medium text-sm transition-colors">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+            </svg>
+            Architecture
+          </a>
+
+          <a href="mailto:harrisonsruff@gmail.com" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-surface hover:bg-surface2 text-slate-300 border border-borderc font-mono text-xs sm:text-sm transition-colors">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            harrisonsruff@gmail.com
+          </a>
+
+          <a href="tel:8039846533" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-surface hover:bg-surface2 text-slate-300 border border-borderc font-mono text-xs sm:text-sm transition-colors">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+            </svg>
+            (803) 984-6533
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 2. KEY DEPLOYMENT METRICS ======================== -->
+    <section id="metrics" class="space-y-5">
+      <div class="flex items-end justify-between border-b border-borderc pb-3">
+        <div>
+          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">01 // Field Results</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Key Deployment Metrics</h2>
+        </div>
+        <span class="hidden sm:inline text-xs font-mono text-slate-500">PRODUCTION LOGS (SANITIZED)</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1 -->
+        <div class="panel rounded-2xl p-5 flex flex-col justify-between hover:border-sky-400/40 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Peak Pick Rate</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <div class="text-4xl font-extrabold font-mono text-white tracking-tight">97.7<span class="text-sky-400 text-2xl">%</span></div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+            557 consecutive cycles at <span class="font-mono text-slate-200">20.7s</span> avg cycle time with direct bin-to-rack placement.
+          </p>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="panel rounded-2xl p-5 flex flex-col justify-between hover:border-sky-400/40 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Sustained Pick Rate</span>
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          </div>
+          <div class="text-4xl font-extrabold font-mono text-white tracking-tight">93<span class="text-sky-400 text-2xl">%+</span></div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+            Consistent production uptime across standard SKU families in unattended operation.
+          </p>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="panel rounded-2xl p-5 flex flex-col justify-between hover:border-amber-400/40 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Difficult-Part Run</span>
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </div>
+          <div class="text-4xl font-extrabold font-mono text-white tracking-tight">83<span class="text-amber-400 text-2xl">%</span></div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+            10-hr run (<span class="font-mono text-slate-200">1,514</span> cycles, <span class="font-mono text-slate-200">23.6s</span> avg) on narrow-surface parts where suction overhangs edges.
+          </p>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="panel rounded-2xl p-5 flex flex-col justify-between hover:border-sky-400/40 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Vision Recovery</span>
+            <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+          </div>
+          <div class="text-3xl sm:text-4xl font-extrabold font-mono text-white tracking-tight">Sub-mm</div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+            Restored vision-guided pick accuracy on a de-mastered Fanuc CRX using factory mastering data.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 3. ARCHITECTURE DIAGRAM ======================== -->
+    <section id="architecture" class="space-y-5">
+      <div class="flex items-end justify-between border-b border-borderc pb-3">
+        <div>
+          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">02 // System Design</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">4D Random Bin-Picking Architecture</h2>
+        </div>
+        <span class="hidden sm:inline text-xs font-mono text-slate-500">DIRECT BIN-TO-RACK PIPELINE</span>
+      </div>
+
+      <!-- SVG Schematic Container -->
+      <div class="panel rounded-2xl p-4 sm:p-6 overflow-x-auto">
+        <svg viewBox="0 0 1120 260" class="w-full min-w-[780px] h-auto" role="img" aria-label="4D Random Bin-Picking Pipeline Block Diagram">
+          <defs>
+            <linearGradient id="nodeGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#182230" />
+              <stop offset="100%" stop-color="#0f1620" />
+            </linearGradient>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+            <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+            </marker>
+          </defs>
+
+          <!-- Background bus line label -->
+          <text x="560" y="24" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.5">
+            END-TO-END CELL ORCHESTRATION PIPELINE (SANITIZED REFERENCE)
+          </text>
+
+          <!-- NODE 1: Apera Vue 4D Vision Camera -->
+          <g transform="translate(20, 56)">
+            <rect width="190" height="126" rx="12" fill="url(#nodeGrad)" stroke="#38bdf8" stroke-width="1.5" />
+            <rect x="0" y="0" width="190" height="28" rx="12" fill="#0ea5e9" fill-opacity="0.14" />
+            <rect x="0" y="16" width="190" height="12" fill="#0ea5e9" fill-opacity="0.14" />
+            <text x="14" y="19" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">STAGE 01 // PERCEPTION</text>
+            <!-- Camera Icon -->
+            <rect x="14" y="42" width="24" height="16" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.5" />
+            <circle cx="26" cy="50" r="4" fill="none" stroke="#38bdf8" stroke-width="1.5" />
+            <text x="46" y="54" fill="#f8fafc" font-family="Inter, sans-serif" font-size="12.5" font-weight="700">Apera Vue 4D</text>
+            <text x="14" y="76" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="11">Vision Camera</text>
+            <text x="14" y="96" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">• Random bin pose est.</text>
+            <text x="14" y="111" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">• Collision-free ranking</text>
+          </g>
+
+          <!-- Arrow 1 -> 2 -->
+          <line x1="210" y1="119" x2="240" y2="119" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowBlue)" />
+          <text x="225" y="108" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8.5">6-DOF</text>
+
+          <!-- NODE 2: Coordinate Transform Engine -->
+          <g transform="translate(245, 56)">
+            <rect width="196" height="126" rx="12" fill="url(#nodeGrad)" stroke="#2b3d54" stroke-width="1.5" />
+            <rect x="0" y="0" width="196" height="28" rx="12" fill="#38bdf8" fill-opacity="0.08" />
+            <rect x="0" y="16" width="196" height="12" fill="#38bdf8" fill-opacity="0.08" />
+            <text x="14" y="19" fill="#7dd3fc" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">STAGE 02 // MATH ENGINE</text>
+            <text x="14" y="54" fill="#f8fafc" font-family="Inter, sans-serif" font-size="12.5" font-weight="700">Coordinate Transform</text>
+            <text x="14" y="72" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="11">Direct Bin-to-Rack</text>
+            <text x="14" y="94" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="9.5">• NO regrip station</text>
+            <text x="14" y="110" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">• Frame offsets + TCP</text>
+          </g>
+
+          <!-- Arrow 2 -> 3 -->
+          <line x1="441" y1="119" x2="471" y2="119" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowBlue)" />
+          <text x="456" y="108" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8.5">TCP/IP</text>
+
+          <!-- NODE 3: Fanuc CRX Robot Controller -->
+          <g transform="translate(476, 56)">
+            <rect width="196" height="126" rx="12" fill="url(#nodeGrad)" stroke="#38bdf8" stroke-width="1.5" />
+            <rect x="0" y="0" width="196" height="28" rx="12" fill="#0ea5e9" fill-opacity="0.14" />
+            <rect x="0" y="16" width="196" height="12" fill="#0ea5e9" fill-opacity="0.14" />
+            <text x="14" y="19" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">STAGE 03 // CONTROL</text>
+            <text x="14" y="54" fill="#f8fafc" font-family="Inter, sans-serif" font-size="12.5" font-weight="700">Fanuc CRX Controller</text>
+            <text x="14" y="72" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="11">TP Logic + Web HMI Host</text>
+            <text x="14" y="94" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">• Browser HMI on ctrl.</text>
+            <text x="14" y="110" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">• Rack-squaring paths</text>
+          </g>
+
+          <!-- Arrow 3 -> 4 -->
+          <line x1="672" y1="119" x2="702" y2="119" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowAmber)" />
+          <text x="687" y="108" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="8.5">24V/Air</text>
+
+          <!-- NODE 4: Custom 3D-Printed EOAT + Air-Purge -->
+          <g transform="translate(707, 56)">
+            <rect width="196" height="126" rx="12" fill="url(#nodeGrad)" stroke="#f59e0b" stroke-width="1.5" />
+            <rect x="0" y="0" width="196" height="28" rx="12" fill="#f59e0b" fill-opacity="0.14" />
+            <rect x="0" y="16" width="196" height="12" fill="#f59e0b" fill-opacity="0.14" />
+            <text x="14" y="19" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">STAGE 04 // TOOLING</text>
+            <text x="14" y="54" fill="#f8fafc" font-family="Inter, sans-serif" font-size="12.5" font-weight="700">Custom 3D-Printed EOAT</text>
+            <text x="14" y="72" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="11">Fusion 360 + Air-Purge</text>
+            <text x="14" y="94" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="9.5">• Auto oil/chip purge</text>
+            <text x="14" y="110" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">• Rapid MVP iterations</text>
+          </g>
+
+          <!-- Arrow 4 -> 5 -->
+          <line x1="903" y1="119" x2="933" y2="119" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowBlue)" />
+          <text x="918" y="108" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8.5">Eth/IO</text>
+
+          <!-- NODE 5: CNC / RoboDrill & Multi-Robot Cell -->
+          <g transform="translate(938, 56)">
+            <rect width="162" height="126" rx="12" fill="url(#nodeGrad)" stroke="#2b3d54" stroke-width="1.5" />
+            <rect x="0" y="0" width="162" height="28" rx="12" fill="#34d399" fill-opacity="0.12" />
+            <rect x="0" y="16" width="162" height="12" fill="#34d399" fill-opacity="0.12" />
+            <text x="12" y="19" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">STAGE 05 // CELL</text>
+            <text x="12" y="54" fill="#f8fafc" font-family="Inter, sans-serif" font-size="12.5" font-weight="700">Multi-Robot Cell</text>
+            <text x="12" y="72" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="11">RoboDrill + 2× LR Mate</text>
+            <text x="12" y="94" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">• Ethernet comms</text>
+            <text x="12" y="110" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">• 24V Digital I/O</text>
+          </g>
+
+          <!-- Feedback loop path -->
+          <path d="M 1019 182 L 1019 224 L 115 224 L 115 184" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrowBlue)" />
+          <rect x="370" y="211" width="380" height="24" rx="12" fill="#0b0f14" stroke="#1f2b3a" stroke-width="1" />
+          <text x="560" y="227" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">
+            FAULT TELEMETRY • VACUUM FEEDBACK • RE-SCAN TRIGGER
+          </text>
+        </svg>
+      </div>
+
+      <!-- Technical Callout Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="panel rounded-2xl p-5 border-l-4 border-l-amber-400">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-amber-300 font-semibold">Edge-Case Mitigation</span>
+          </div>
+          <h3 class="text-base font-bold text-white mb-1.5">Machining Oil &amp; Metal Chips</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Raw machined parts arrived heavily coated in cutting oil and metal shavings, degrading suction seals and shifting part seating.
+            Solved with <span class="text-white font-medium">automated air-purge routines</span> prior to/during pick cycles and
+            <span class="text-white font-medium">mechanical rack-squaring trajectories</span> to seat parts flush without secondary sensors.
+          </p>
+        </div>
+
+        <div class="panel rounded-2xl p-5 border-l-4 border-l-sky-400">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-sky-300 font-semibold">Cycle-Time Optimization</span>
+          </div>
+          <h3 class="text-base font-bold text-white mb-1.5">Zero-Regrip Direct Placement</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Eliminated intermediate regripping/re-fixturing hardware by programming camera-to-robot
+            <span class="text-white font-medium">coordinate transformations</span> in the controller—mapping random bin pose directly to
+            rack placement frames. Cut floor footprint, hardware cost, and cycle time while keeping pick rates above 93%.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 4. INTERACTIVE SIMULATED FANUC WEB HMI ======================== -->
+    <section id="hmi" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-borderc pb-3 gap-2">
+        <div>
+          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">03 // Live Interactive Demo</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Simulated Fanuc Web HMI</h2>
+        </div>
+        <span class="text-xs font-mono text-amber-300/90 bg-amber-500/10 border border-amber-400/25 px-2.5 py-1 rounded-md w-fit">
+          SIMULATION MODE — MOCK TELEMETRY
+        </span>
+      </div>
+
+      <!-- HMI Outer Bezel -->
+      <div class="panel rounded-2xl overflow-hidden border border-slate-700/70 shadow-2xl shadow-black/50">
+        <!-- HMI Title Bar -->
+        <div class="bg-[#0e151f] border-b border-borderc px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="hmiStatusDot" class="w-3 h-3 rounded-full bg-slate-500"></div>
+            <span class="font-mono text-xs sm:text-sm font-semibold text-white tracking-wide">CELL-01 // MULTI-ROBOT ORCHESTRATOR</span>
+          </div>
+
+          <div class="flex items-center gap-3 font-mono text-xs">
+            <span class="text-slate-400">STATE:</span>
+            <span id="hmiStatusBadge" class="px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-bold">STOPPED</span>
           </div>
         </div>
-        <h4 class="card-title">Project One</h4>
-        <p class="card-desc">
-          A one-or-two sentence description of what this project does and why
-          it's interesting.
-        </p>
-        <ul class="card-tags">
-          <li>HTML</li><li>CSS</li><li>JS</li>
-        </ul>
-      </article>
 
-      <article class="card">
-        <div class="card-top">
-          <span class="card-folder">/</span>
-          <div class="card-links">
-            <a href="#" aria-label="GitHub repo" title="Repo">&#xE0A0;</a>
-            <a href="#" aria-label="Live site" title="Live">&#x2197;</a>
+        <!-- HMI Body Grid -->
+        <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+          <!-- Left Controls Column -->
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Primary Action Buttons -->
+            <div class="bg-base/80 border border-borderc rounded-xl p-4 space-y-3">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Cell Execution Controls</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="btnStart" class="px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-mono text-xs font-bold tracking-wide transition-all flex items-center justify-center gap-1.5 shadow-md shadow-emerald-900/40">
+                  <span>&#9654;</span> CELL START
+                </button>
+                <button id="btnStop" class="px-3 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 active:scale-[0.98] text-white font-mono text-xs font-bold tracking-wide transition-all flex items-center justify-center gap-1.5">
+                  <span>&#9632;</span> CELL STOP
+                </button>
+                <button id="btnReset" class="px-3 py-2.5 rounded-lg bg-sky-600/80 hover:bg-sky-500 active:scale-[0.98] text-white font-mono text-xs font-bold tracking-wide transition-all">
+                  FAULT RESET
+                </button>
+                <button id="btnRecover" class="px-3 py-2.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 active:scale-[0.98] text-slate-950 font-mono text-xs font-bold tracking-wide transition-all">
+                  AUTO-RECOVERY
+                </button>
+              </div>
+              <button id="btnInjectFault" class="w-full px-3 py-2.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/50 text-red-300 font-mono text-xs font-semibold tracking-wide transition-all">
+                &#9888; Inject Vision / Chip Fault (Demo)
+              </button>
+            </div>
+
+            <!-- SKU & Gripper Selectors -->
+            <div class="bg-base/80 border border-borderc rounded-xl p-4 space-y-4">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Cell Configuration</div>
+
+              <div>
+                <label for="skuSelect" class="block text-xs font-mono text-slate-300 mb-1.5">Active SKU Program</label>
+                <select id="skuSelect" class="w-full bg-surface2 border border-borderc rounded-lg px-3 py-2 text-sm font-mono text-slate-100 focus:outline-none focus:border-sky-400">
+                  <option value="SKU-A104">SKU-A104 — Standard Bracket</option>
+                  <option value="SKU-B209">SKU-B209 — Narrow Overhang</option>
+                  <option value="SKU-C315">SKU-C315 — Oiled Casting</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="gripperSelect" class="block text-xs font-mono text-slate-300 mb-1.5">End-of-Arm Tooling (EOAT)</label>
+                <select id="gripperSelect" class="w-full bg-surface2 border border-borderc rounded-lg px-3 py-2 text-sm font-mono text-slate-100 focus:outline-none focus:border-sky-400">
+                  <option value="Dual-Cup Vacuum">Dual-Cup Vacuum (Standard)</option>
+                  <option value="Narrow-Tip EOAT">Narrow-Tip EOAT (3D Printed)</option>
+                  <option value="Pneumatic Parallel">Pneumatic Parallel Jaw</option>
+                </select>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="speedSlider" class="text-xs font-mono text-slate-300">Speed Override</label>
+                  <span id="speedValue" class="text-xs font-mono font-bold text-sky-400">75%</span>
+                </div>
+                <input id="speedSlider" type="range" min="10" max="100" step="5" value="75" class="w-full hmi-slider" />
+                <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                  <span>10%</span>
+                  <span>50%</span>
+                  <span>100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Telemetry & Log Column -->
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <!-- Telemetry Readout Tiles -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-base/80 border border-borderc rounded-xl p-3.5">
+                <div class="text-[10px] font-mono uppercase text-slate-400">Cycles</div>
+                <div id="telCycles" class="text-2xl sm:text-3xl font-mono font-bold text-white mt-1">0</div>
+              </div>
+              <div class="bg-base/80 border border-borderc rounded-xl p-3.5">
+                <div class="text-[10px] font-mono uppercase text-slate-400">Pick Rate</div>
+                <div id="telPickRate" class="text-2xl sm:text-3xl font-mono font-bold text-emerald-400 mt-1">--%</div>
+              </div>
+              <div class="bg-base/80 border border-borderc rounded-xl p-3.5">
+                <div class="text-[10px] font-mono uppercase text-slate-400">Cycle Time</div>
+                <div id="telCycleTime" class="text-2xl sm:text-3xl font-mono font-bold text-sky-400 mt-1">--s</div>
+              </div>
+            </div>
+
+            <!-- Individual Robot State Pills -->
+            <div class="bg-base/80 border border-borderc rounded-xl p-4">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-3">Connected Cell Nodes (Ethernet)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="bg-surface2 border border-borderc rounded-lg p-2.5">
+                  <div class="text-[11px] font-mono text-slate-300 font-semibold">CRX-10iA/L</div>
+                  <div id="nodeCrx" class="text-[10px] font-mono text-slate-500 mt-1 uppercase">IDLE</div>
+                </div>
+                <div class="bg-surface2 border border-borderc rounded-lg p-2.5">
+                  <div class="text-[11px] font-mono text-slate-300 font-semibold">LR Mate #1</div>
+                  <div id="nodeLr1" class="text-[10px] font-mono text-slate-500 mt-1 uppercase">IDLE</div>
+                </div>
+                <div class="bg-surface2 border border-borderc rounded-lg p-2.5">
+                  <div class="text-[11px] font-mono text-slate-300 font-semibold">LR Mate #2</div>
+                  <div id="nodeLr2" class="text-[10px] font-mono text-slate-500 mt-1 uppercase">IDLE</div>
+                </div>
+                <div class="bg-surface2 border border-borderc rounded-lg p-2.5">
+                  <div class="text-[11px] font-mono text-slate-300 font-semibold">RoboDrill CNC</div>
+                  <div id="nodeCnc" class="text-[10px] font-mono text-slate-500 mt-1 uppercase">IDLE</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-Time Event Log Console -->
+            <div class="bg-[#070a0e] border border-borderc rounded-xl p-3.5 flex-1 flex flex-col min-h-[200px] max-h-[240px]">
+              <div class="flex items-center justify-between border-b border-borderc/80 pb-2 mb-2">
+                <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Controller Event Log</span>
+                <button id="btnClearLog" class="text-[10px] font-mono text-slate-500 hover:text-slate-300 transition-colors">Clear</button>
+              </div>
+              <div id="hmiLog" class="log-scroll overflow-y-auto space-y-1 font-mono text-[11px] leading-relaxed pr-1"></div>
+            </div>
           </div>
         </div>
-        <h4 class="card-title">Project Two</h4>
-        <p class="card-desc">
-          Short description of the second project. Focus on the outcome and the
-          tech, not a feature list.
-        </p>
-        <ul class="card-tags">
-          <li>React</li><li>Node</li>
-        </ul>
-      </article>
+      </div>
+    </section>
 
-      <article class="card">
-        <div class="card-top">
-          <span class="card-folder">/</span>
-          <div class="card-links">
-            <a href="#" aria-label="GitHub repo" title="Repo">&#xE0A0;</a>
-            <a href="#" aria-label="Live site" title="Live">&#x2197;</a>
+    <!-- ======================== 5. TECHNICAL STACK ======================== -->
+    <section id="stack" class="space-y-5">
+      <div class="flex items-end justify-between border-b border-borderc pb-3">
+        <div>
+          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">04 // Capabilities</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Technical Stack &amp; Field Capabilities</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Card 1 -->
+        <div class="panel rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-sky-400">Robotics &amp; Controls</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Fanuc CRX</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">LR Mate 200</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Fanuc RoboDrill</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">TP Programming</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">24V Digital I/O</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Pneumatics</span>
           </div>
         </div>
-        <h4 class="card-title">Project Three</h4>
-        <p class="card-desc">
-          And a third. If you only have one or two real projects, that's fine —
-          quality over quantity.
-        </p>
-        <ul class="card-tags">
-          <li>Python</li><li>API</li>
-        </ul>
-      </article>
-    </div>
-  </section>
 
-  <!-- ===== CONTACT ===== -->
-  <section class="section section-contact" id="contact">
-    <h3 class="section-title">Get in touch</h3>
-    <p class="section-body">
-      <!-- ===== CHANGE: a friendly closing line ===== -->
-      My inbox is always open — whether you have a question, a project idea, or
-      just want to say hi.
-    </p>
-    <a class="btn btn-primary" href="mailto:you@example.com">Say hello</a>
-    <!-- ===== CHANGE: your real links ===== -->
-    <div class="socials">
-      <a href="https://github.com/ShanxOW" target="_blank" rel="noopener">GitHub</a>
-      <a href="#" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="#" target="_blank" rel="noopener">X / Twitter</a>
-    </div>
-  </section>
+        <!-- Card 2 -->
+        <div class="panel rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-amber-400">Vision &amp; Math</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Apera Vue 4D</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Camera Calibration</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Coordinate Transforms</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Mastering Recovery</span>
+          </div>
+        </div>
 
-  <footer class="footer">
-    <p>Built by You &middot; Hosted on GitHub Pages</p>
-  </footer>
+        <!-- Card 3 -->
+        <div class="panel rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-emerald-400">Software &amp; Web</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Python</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">C++</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">C#</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">JavaScript</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">HTML / CSS</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Linux (Ubuntu)</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Ethernet Comms</span>
+          </div>
+        </div>
 
+        <!-- Card 4 -->
+        <div class="panel rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-violet-400">Prototyping &amp; CAD</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Autodesk Fusion 360</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">AutoCAD</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">3D Printing</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Arduino</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">AI-Assisted Engineering</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 6. FOOTER & CONTACT ======================== -->
+    <footer id="contact" class="border-t border-borderc pt-8 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-slate-400">
+      <div class="space-y-1">
+        <div class="text-slate-200 font-semibold">
+          Harrison Ruff <span class="text-slate-600 mx-1.5">|</span>
+          <a href="mailto:harrisonsruff@gmail.com" class="hover:text-sky-400 transition-colors">harrisonsruff@gmail.com</a>
+          <span class="text-slate-600 mx-1.5">|</span>
+          <a href="tel:8039846533" class="hover:text-sky-400 transition-colors">(803) 984-6533</a>
+        </div>
+        <div>Charlotte, NC / Rock Hill, SC Metro • Open to 40–80% Travel • U.S. Citizen</div>
+      </div>
+      <div class="text-slate-500 text-left sm:text-right">
+        Self-hosted static portfolio • Isolated from private services
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ======================== SIMULATED HMI STATE MACHINE JS ======================== -->
+  <script>
+    (function () {
+      // SKU base profiles reflecting real-world sanitized metrics
+      const SKU_PROFILES = {
+        'SKU-A104': { name: 'Standard Bracket', baseRate: 96.5, baseCycle: 20.7 },
+        'SKU-B209': { name: 'Narrow Overhang',  baseRate: 83.0, baseCycle: 23.6 },
+        'SKU-C315': { name: 'Oiled Casting',    baseRate: 91.2, baseCycle: 22.1 },
+      };
+
+      const state = {
+        mode: 'STOPPED', // STOPPED | RUNNING | FAULT | RECOVERING
+        cycles: 0,
+        successes: 0,
+        speed: 75,
+        sku: 'SKU-A104',
+        gripper: 'Dual-Cup Vacuum',
+        timerId: null,
+        recoverTimerId: null,
+      };
+
+      // DOM elements
+      const elDot = document.getElementById('hmiStatusDot');
+      const elBadge = document.getElementById('hmiStatusBadge');
+      const elCycles = document.getElementById('telCycles');
+      const elPickRate = document.getElementById('telPickRate');
+      const elCycleTime = document.getElementById('telCycleTime');
+      const elLog = document.getElementById('hmiLog');
+      const elSpeedVal = document.getElementById('speedValue');
+      const elSpeedSlider = document.getElementById('speedSlider');
+      const elSkuSelect = document.getElementById('skuSelect');
+      const elGripperSelect = document.getElementById('gripperSelect');
+
+      const nodeEls = {
+        crx: document.getElementById('nodeCrx'),
+        lr1: document.getElementById('nodeLr1'),
+        lr2: document.getElementById('nodeLr2'),
+        cnc: document.getElementById('nodeCnc'),
+      };
+
+      function timestamp() {
+        return new Date().toTimeString().split(' ')[0];
+      }
+
+      function addLog(msg, level = 'info') {
+        const colors = {
+          info: 'text-slate-300',
+          ok: 'text-emerald-400',
+          warn: 'text-amber-300',
+          err: 'text-red-400',
+          sys: 'text-sky-400',
+        };
+        const line = document.createElement('div');
+        line.innerHTML = `<span class="text-slate-600">[${timestamp()}]</span> <span class="${colors[level] || colors.info}">${msg}</span>`;
+        elLog.appendChild(line);
+        elLog.scrollTop = elLog.scrollHeight;
+      }
+
+      function setNodePill(el, text, cls) {
+        el.textContent = text;
+        el.className = `text-[10px] font-mono mt-1 uppercase font-semibold ${cls}`;
+      }
+
+      function renderUI() {
+        // Status indicator & badge
+        elDot.className = 'w-3 h-3 rounded-full ';
+        if (state.mode === 'RUNNING') {
+          elDot.className += 'bg-emerald-400 dot-running';
+          elBadge.textContent = 'RUNNING';
+          elBadge.className = 'px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-bold';
+          setNodePill(nodeEls.crx, 'PICKING', 'text-emerald-400');
+          setNodePill(nodeEls.lr1, 'RACKING', 'text-sky-400');
+          setNodePill(nodeEls.lr2, 'TENDING', 'text-sky-400');
+          setNodePill(nodeEls.cnc, 'MACHINING', 'text-emerald-400');
+        } else if (state.mode === 'FAULT') {
+          elDot.className += 'bg-red-500 dot-fault';
+          elBadge.textContent = 'FAULT';
+          elBadge.className = 'px-2.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/50 font-bold';
+          setNodePill(nodeEls.crx, 'ALARM', 'text-red-400');
+          setNodePill(nodeEls.lr1, 'HOLD', 'text-amber-400');
+          setNodePill(nodeEls.lr2, 'HOLD', 'text-amber-400');
+          setNodePill(nodeEls.cnc, 'DOOR WAIT', 'text-amber-400');
+        } else if (state.mode === 'RECOVERING') {
+          elDot.className += 'bg-amber-400 dot-recovering';
+          elBadge.textContent = 'RECOVERING';
+          elBadge.className = 'px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/50 font-bold';
+          setNodePill(nodeEls.crx, 'PURGING', 'text-amber-300');
+          setNodePill(nodeEls.lr1, 'HOMING', 'text-amber-300');
+          setNodePill(nodeEls.lr2, 'HOMING', 'text-amber-300');
+          setNodePill(nodeEls.cnc, 'SYNCING', 'text-sky-300');
+        } else {
+          elDot.className += 'bg-slate-500';
+          elBadge.textContent = 'STOPPED';
+          elBadge.className = 'px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-bold';
+          setNodePill(nodeEls.crx, 'IDLE', 'text-slate-500');
+          setNodePill(nodeEls.lr1, 'IDLE', 'text-slate-500');
+          setNodePill(nodeEls.lr2, 'IDLE', 'text-slate-500');
+          setNodePill(nodeEls.cnc, 'IDLE', 'text-slate-500');
+        }
+
+        elCycles.textContent = state.cycles;
+        if (state.cycles > 0) {
+          const pct = ((state.successes / state.cycles) * 100).toFixed(1);
+          elPickRate.textContent = `${pct}%`;
+          elPickRate.className =
+            'text-2xl sm:text-3xl font-mono font-bold mt-1 ' +
+            (parseFloat(pct) >= 90 ? 'text-emerald-400' : parseFloat(pct) >= 80 ? 'text-amber-400' : 'text-red-400');
+        } else {
+          elPickRate.textContent = '--%';
+        }
+      }
+
+      function stopTimers() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        if (state.recoverTimerId) {
+          clearTimeout(state.recoverTimerId);
+          state.recoverTimerId = null;
+        }
+      }
+
+      function runCycleTick() {
+        if (state.mode !== 'RUNNING') return;
+        const profile = SKU_PROFILES[state.sku];
+        state.cycles += 1;
+
+        const roll = Math.random() * 100;
+        const ok = roll <= profile.baseRate;
+        if (ok) state.successes += 1;
+
+        // Scale cycle time inversely with speed override
+        const speedFactor = 100 / Math.max(state.speed, 10);
+        const jitter = (Math.random() - 0.5) * 1.4;
+        const cycleTime = Math.max(12, profile.baseCycle * (0.6 + 0.4 * speedFactor) + jitter).toFixed(1);
+        elCycleTime.textContent = `${cycleTime}s`;
+
+        if (ok) {
+          addLog(`CRX-10iA/L picked ${state.sku} via ${state.gripper} → direct rack placement (${cycleTime}s).`, 'ok');
+        } else {
+          addLog(`CRX-10iA/L missed pick on ${state.sku} (oil/edge slip). Triggering Apera 4D re-scan.`, 'warn');
+        }
+        renderUI();
+      }
+
+      function startCell() {
+        if (state.mode === 'FAULT') {
+          addLog('Cannot start cell while FAULT is active. Run FAULT RESET or AUTO-RECOVERY.', 'err');
+          return;
+        }
+        if (state.mode === 'RUNNING') return;
+        state.mode = 'RUNNING';
+        addLog(`Cell STARTED — ${state.sku} | ${state.gripper} | Speed Override: ${state.speed}%`, 'sys');
+        renderUI();
+        runCycleTick();
+        state.timerId = setInterval(runCycleTick, 1900);
+      }
+
+      function stopCell() {
+        stopTimers();
+        if (state.mode === 'STOPPED') return;
+        state.mode = 'STOPPED';
+        addLog('Cell STOPPED by operator command.', 'info');
+        renderUI();
+      }
+
+      function resetFault() {
+        stopTimers();
+        if (state.mode !== 'FAULT') {
+          addLog('No active fault to clear.', 'info');
+          return;
+        }
+        state.mode = 'STOPPED';
+        addLog('Fault register cleared. Ready for CELL START.', 'ok');
+        renderUI();
+      }
+
+      function injectFault() {
+        stopTimers();
+        state.mode = 'FAULT';
+        addLog('ALARM [AP-404]: Vision confidence drop — metal chips/oil detected on bin surface.', 'err');
+        addLog('Cell interlocked & held safe. Recommend AUTO-RECOVERY.', 'warn');
+        renderUI();
+      }
+
+      function autoRecovery() {
+        if (state.mode === 'RECOVERING') return;
+        stopTimers();
+        state.mode = 'RECOVERING';
+        addLog('AUTO-RECOVERY initiated: Running air-purge nozzle routine...', 'warn');
+        renderUI();
+
+        state.recoverTimerId = setTimeout(() => {
+          addLog('Homing CRX-10iA/L, LR Mate #1, LR Mate #2 & checking RoboDrill door interlock...', 'sys');
+        }, 1000);
+
+        setTimeout(() => {
+          if (state.mode !== 'RECOVERING') return;
+          addLog('Apera Vue 4D re-scan complete. Pose confidence restored to 96.4%.', 'ok');
+          state.mode = 'RUNNING';
+          renderUI();
+          state.timerId = setInterval(runCycleTick, 1900);
+        }, 2300);
+      }
+
+      // Wire events
+      document.getElementById('btnStart').addEventListener('click', startCell);
+      document.getElementById('btnStop').addEventListener('click', stopCell);
+      document.getElementById('btnReset').addEventListener('click', resetFault);
+      document.getElementById('btnRecover').addEventListener('click', autoRecovery);
+      document.getElementById('btnInjectFault').addEventListener('click', injectFault);
+      document.getElementById('btnClearLog').addEventListener('click', () => {
+        elLog.innerHTML = '';
+        addLog('Event log cleared.', 'info');
+      });
+
+      elSpeedSlider.addEventListener('input', (e) => {
+        state.speed = parseInt(e.target.value, 10);
+        elSpeedVal.textContent = `${state.speed}%`;
+      });
+
+      elSkuSelect.addEventListener('change', (e) => {
+        state.sku = e.target.value;
+        addLog(`Switched active SKU program to ${state.sku} (${SKU_PROFILES[state.sku].name}).`, 'sys');
+      });
+
+      elGripperSelect.addEventListener('change', (e) => {
+        state.gripper = e.target.value;
+        addLog(`EOAT profile updated to: ${state.gripper}.`, 'sys');
+      });
+
+      // Initial boot logs
+      addLog('Fanuc Web HMI simulator initialized (mock state machine).', 'sys');
+      addLog('Ethernet links ready: CRX-10iA/L, LR Mate #1, LR Mate #2, RoboDrill CNC.', 'ok');
+      addLog('Press CELL START to begin simulated bin-picking cycles.', 'info');
+      renderUI();
+    })();
+  </script>
 </body>
 </html>
