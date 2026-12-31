@@ -164,7 +164,7 @@
         <p class="text-slate-300 text-base sm:text-lg leading-relaxed pt-2 max-w-3xl">
           Hands-on robotics integrator specializing in <span class="text-white font-medium">zero-to-one deployment</span> of
           random bin-picking cells, camera-to-robot <span class="text-white font-medium">coordinate transformations</span>,
-          <span class="text-white font-medium">messy-world edge case mitigation</span> (machining oil, chips, overhanging geometry),
+          <span class="text-white font-medium">reliable picks on oily, chip-covered parts</span> and overhanging geometry,
           and <span class="text-white font-medium">rapid MVP prototyping</span>—from custom 3D-printed EOAT to browser-based multi-robot Web HMIs.
         </p>
 
@@ -226,7 +226,7 @@
           </div>
           <div class="text-4xl font-extrabold font-mono text-white tracking-tight">93<span class="text-sky-400 text-2xl">%+</span></div>
           <p class="text-xs text-slate-400 mt-3 leading-relaxed">
-            Consistent production uptime across standard SKU families in unattended operation.
+            Consistent pick rate across standard SKU families in unattended operation.
           </p>
         </div>
 
@@ -266,8 +266,8 @@
         <span class="hidden sm:inline text-xs font-mono text-slate-500">DIRECT BIN-TO-RACK PIPELINE</span>
       </div>
 
-      <!-- SVG Schematic Container -->
-      <div class="panel rounded-2xl p-4 sm:p-6 overflow-x-auto">
+      <!-- SVG Schematic Container (desktop / tablet) -->
+      <div class="panel rounded-2xl p-4 sm:p-6 overflow-x-auto hidden md:block">
         <svg viewBox="0 0 1120 260" class="w-full min-w-[780px] h-auto" role="img" aria-label="4D Random Bin-Picking Pipeline Block Diagram">
           <defs>
             <linearGradient id="nodeGrad" x1="0" y1="0" x2="0" y2="1">
@@ -375,6 +375,49 @@
         </svg>
       </div>
 
+      <!-- Mobile vertical pipeline — all 5 stages visible without horizontal scroll -->
+      <div class="md:hidden panel rounded-2xl p-4">
+        <div class="text-[10px] font-mono text-slate-500 uppercase tracking-widest text-center pb-3">End-to-end cell orchestration pipeline</div>
+
+        <div class="rounded-xl border border-sky-400/50 bg-surface2 px-3.5 py-2.5">
+          <div class="text-[10px] font-mono font-bold text-sky-400">STAGE 01 // PERCEPTION</div>
+          <div class="text-sm font-semibold text-white mt-0.5">Apera Vue 4D Vision Camera</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-1">Random bin pose est. · Collision-free ranking</div>
+        </div>
+        <div class="flex items-center justify-center gap-1.5 py-1"><span class="text-sky-500 text-base leading-none">&#8595;</span><span class="text-[10px] font-mono text-slate-500">6-DOF</span></div>
+
+        <div class="rounded-xl border border-borderc bg-surface2 px-3.5 py-2.5">
+          <div class="text-[10px] font-mono font-bold text-sky-300">STAGE 02 // MATH ENGINE</div>
+          <div class="text-sm font-semibold text-white mt-0.5">Coordinate Transform</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-1">Direct bin-to-rack · No regrip station · Frame offsets + TCP</div>
+        </div>
+        <div class="flex items-center justify-center gap-1.5 py-1"><span class="text-sky-500 text-base leading-none">&#8595;</span><span class="text-[10px] font-mono text-slate-500">TCP/IP</span></div>
+
+        <div class="rounded-xl border border-sky-400/50 bg-surface2 px-3.5 py-2.5">
+          <div class="text-[10px] font-mono font-bold text-sky-400">STAGE 03 // CONTROL</div>
+          <div class="text-sm font-semibold text-white mt-0.5">Fanuc CRX Controller</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-1">TP logic + Web HMI host · Rack-squaring paths</div>
+        </div>
+        <div class="flex items-center justify-center gap-1.5 py-1"><span class="text-amber-500 text-base leading-none">&#8595;</span><span class="text-[10px] font-mono text-slate-500">24V / Air</span></div>
+
+        <div class="rounded-xl border border-amber-400/50 bg-surface2 px-3.5 py-2.5">
+          <div class="text-[10px] font-mono font-bold text-amber-400">STAGE 04 // TOOLING</div>
+          <div class="text-sm font-semibold text-white mt-0.5">Custom 3D-Printed EOAT</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-1">Fusion 360 + air purge · Auto oil/chip purge</div>
+        </div>
+        <div class="flex items-center justify-center gap-1.5 py-1"><span class="text-sky-500 text-base leading-none">&#8595;</span><span class="text-[10px] font-mono text-slate-500">Eth / IO</span></div>
+
+        <div class="rounded-xl border border-emerald-400/50 bg-surface2 px-3.5 py-2.5">
+          <div class="text-[10px] font-mono font-bold text-emerald-400">STAGE 05 // CELL</div>
+          <div class="text-sm font-semibold text-white mt-0.5">Multi-Robot Cell</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-1">RoboDrill + 2&#215; LR Mate · Ethernet comms · 24V digital I/O</div>
+        </div>
+
+        <div class="mt-3 rounded-xl border border-dashed border-slate-600 px-3.5 py-2 text-center">
+          <div class="text-[10px] font-mono text-slate-400">&#8634; FAULT TELEMETRY · VACUUM FEEDBACK · RE-SCAN TRIGGER</div>
+        </div>
+      </div>
+
       <!-- Technical Callout Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="panel rounded-2xl p-5 border-l-4 border-l-amber-400">
@@ -397,7 +440,7 @@
           <p class="text-sm text-slate-300 leading-relaxed">
             Eliminated intermediate regripping/re-fixturing hardware by programming camera-to-robot
             <span class="text-white font-medium">coordinate transformations</span> in the controller—mapping random bin pose directly to
-            rack placement frames. Cut floor footprint, hardware cost, and cycle time while keeping pick rates above 93%.
+            rack placement frames. Cut floor footprint, hardware cost, and cycle time while keeping pick rates above 93% on standard parts.
           </p>
         </div>
       </div>
@@ -601,7 +644,6 @@
           <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-violet-400">Prototyping &amp; CAD</h3>
           <div class="flex flex-wrap gap-2">
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Autodesk Fusion 360</span>
-            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">AutoCAD</span>
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">3D Printing</span>
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Arduino</span>
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">AI-Assisted Engineering</span>
@@ -620,7 +662,7 @@
         <div>Charlotte, NC Metro • Open to 40–80% Travel • U.S. Citizen + Passport</div>
       </div>
       <div class="text-slate-500 text-left sm:text-right">
-        Self-hosted static portfolio • Isolated from private services
+        Static portfolio on GitHub Pages • Chat widget isolated from private services
       </div>
     </footer>
 
@@ -637,7 +679,7 @@
       };
 
       const state = {
-        mode: 'STOPPED', // STOPPED | RUNNING | FAULT | RECOVERING
+        mode: 'STOPPED', // STOPPED | READY | RUNNING | FAULT | RECOVERING
         cycles: 0,
         successes: 0,
         speed: 75,
@@ -716,6 +758,15 @@
           setNodePill(nodeEls.lr1, 'HOMING', 'text-amber-300');
           setNodePill(nodeEls.lr2, 'HOMING', 'text-amber-300');
           setNodePill(nodeEls.cnc, 'SYNCING', 'text-sky-300');
+        } else if (state.mode === 'READY') {
+          // Fault cleared + axes homed, but motion is NOT authorized. Operator must press CELL START.
+          elDot.className += 'bg-sky-400';
+          elBadge.textContent = 'READY';
+          elBadge.className = 'px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/40 font-bold';
+          setNodePill(nodeEls.crx, 'HOMED', 'text-sky-300');
+          setNodePill(nodeEls.lr1, 'HOMED', 'text-sky-300');
+          setNodePill(nodeEls.lr2, 'HOMED', 'text-sky-300');
+          setNodePill(nodeEls.cnc, 'DOOR OK', 'text-sky-300');
         } else {
           elDot.className += 'bg-slate-500';
           elBadge.textContent = 'STOPPED';
@@ -774,12 +825,15 @@
 
       function startCell() {
         if (state.mode === 'FAULT') {
-          addLog('Cannot start cell while FAULT is active. Run FAULT RESET or AUTO-RECOVERY.', 'err');
+          addLog('Cannot start cell while FAULT is active. Run FAULT RESET or AUTO-RECOVERY, then CELL START.', 'err');
           return;
         }
         if (state.mode === 'RUNNING') return;
+        const resumed = state.mode === 'READY';
         state.mode = 'RUNNING';
-        addLog(`Cell STARTED — ${state.sku} | ${state.gripper} | Speed Override: ${state.speed}%`, 'sys');
+        addLog(resumed
+          ? `Production RESUMED after recovery — ${state.sku} | ${state.gripper} | Speed Override: ${state.speed}%`
+          : `Cell STARTED — ${state.sku} | ${state.gripper} | Speed Override: ${state.speed}%`, 'sys');
         renderUI();
         runCycleTick();
         state.timerId = setInterval(runCycleTick, 1900);
@@ -814,6 +868,10 @@
 
       function autoRecovery() {
         if (state.mode === 'RECOVERING') return;
+        if (state.mode !== 'FAULT') {
+          addLog('AUTO-RECOVERY requires an active FAULT. Current state: ' + state.mode + '. Use CELL START to run.', 'info');
+          return;
+        }
         stopTimers();
         state.mode = 'RECOVERING';
         addLog('AUTO-RECOVERY initiated: Running air-purge nozzle routine...', 'warn');
@@ -823,12 +881,15 @@
           addLog('Homing CRX-10iA/L, LR Mate #1, LR Mate #2 & checking RoboDrill door interlock...', 'sys');
         }, 1000);
 
-        setTimeout(() => {
+        // Completion: purge + homing + re-scan done. Per controls-safety practice, clearing a
+        // fault must NEVER authorize motion by itself — the cell lands in READY (homed, fault
+        // register cleared) and the operator must press CELL START to resume production.
+        state.recoverTimerId = setTimeout(() => {
           if (state.mode !== 'RECOVERING') return;
           addLog('Apera Vue 4D re-scan complete. Pose confidence restored to 96.4%.', 'ok');
-          state.mode = 'RUNNING';
+          state.mode = 'READY';
+          addLog('Recovery complete — axes homed, fault register cleared, air purge done. Cell is SAFE but NOT authorized to move. Press CELL START to resume.', 'sys');
           renderUI();
-          state.timerId = setInterval(runCycleTick, 1900);
         }, 2300);
       }
 
@@ -886,11 +947,11 @@
 
   <!-- Floating launcher -->
   <button id="pw-fab" aria-label="Open the Ask about my work assistant"
-    class="fixed bottom-5 right-5 z-[70] inline-flex items-center gap-2.5 pl-4 pr-5 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-semibold shadow-xl shadow-sky-500/25">
+    class="fixed bottom-5 right-5 z-[70] inline-flex items-center gap-2.5 p-3 sm:pl-4 sm:pr-5 sm:py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-semibold shadow-xl shadow-sky-500/25">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8-1.02 0-2-.16-2.9-.45L3 21l1.5-4.1A7.4 7.4 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
     </svg>
-    Ask about my work
+    <span class="hidden sm:inline">Ask about my work</span>
   </button>
 
   <!-- Chat panel -->
