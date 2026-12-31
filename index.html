@@ -865,5 +865,182 @@
       renderUI();
     })();
   </script>
+  <!-- ======================== 7. "ASK ABOUT MY WORK" CHAT WIDGET ======================== -->
+  <!-- Additive floating assistant. The static portfolio is fully functional without it;
+       if the inference node is unreachable the widget degrades to a friendly notice and
+       never blocks the page. Endpoint is overridable via ?chatApi= for local testing
+       (off the production origin only, so it can't be weaponized on the live site). -->
+  <style>
+    #pw-panel { transition: opacity .16s ease, transform .16s ease; }
+    #pw-panel.pw-hidden { opacity: 0; transform: translateY(10px) scale(.98); pointer-events: none; }
+    #pw-fab { transition: transform .15s ease, background-color .15s ease, opacity .15s ease; }
+    #pw-fab:hover { transform: translateY(-2px); }
+    #pw-fab.pw-hidden { opacity: 0; pointer-events: none; transform: scale(.9); }
+    .pw-typing span { display: inline-block; width: 6px; height: 6px; margin-right: 3px; border-radius: 9999px; background: #7dd3fc; animation: pw-blink 1.2s infinite ease-in-out; }
+    .pw-typing span:nth-child(2) { animation-delay: .18s; }
+    .pw-typing span:nth-child(3) { animation-delay: .36s; }
+    @keyframes pw-blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+    #pw-log::-webkit-scrollbar { width: 6px; }
+    #pw-log::-webkit-scrollbar-thumb { background: #253447; border-radius: 9999px; }
+  </style>
+
+  <!-- Floating launcher -->
+  <button id="pw-fab" aria-label="Open the Ask about my work assistant"
+    class="fixed bottom-5 right-5 z-[70] inline-flex items-center gap-2.5 pl-4 pr-5 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-semibold shadow-xl shadow-sky-500/25">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8-1.02 0-2-.16-2.9-.45L3 21l1.5-4.1A7.4 7.4 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+    </svg>
+    Ask about my work
+  </button>
+
+  <!-- Chat panel -->
+  <div id="pw-panel" class="pw-hidden fixed bottom-5 right-5 z-[70] w-[min(92vw,380px)] panel rounded-2xl overflow-hidden shadow-2xl shadow-black/60 flex flex-col"
+       style="height:min(72vh,540px)" role="dialog" aria-label="Ask about my work">
+    <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-borderc bg-surface2/70">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="pw-status" class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="connection status"></span>
+        <div class="min-w-0">
+          <div class="text-sm font-semibold text-slate-100 leading-tight truncate">Ask about my work</div>
+          <div class="text-[10px] font-mono text-slate-500 tracking-wide">PUBLIC FACTS ONLY &middot; LOCAL MODEL</div>
+        </div>
+      </div>
+      <button id="pw-close" aria-label="Close assistant" class="text-slate-500 hover:text-slate-200 transition-colors text-2xl leading-none shrink-0 px-1">&times;</button>
+    </div>
+    <div id="pw-log" class="flex-1 overflow-y-auto px-4 py-3.5 space-y-2.5" aria-live="polite"></div>
+    <form id="pw-form" class="px-3 pt-2.5 pb-3 border-t border-borderc bg-surface2/50">
+      <div class="flex gap-2">
+        <input id="pw-input" type="text" maxlength="400" autocomplete="off" placeholder="e.g. What's his peak pick rate?"
+          class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-surface border border-borderc text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-sky-400/70 transition-colors"/>
+        <button id="pw-send" type="submit"
+          class="shrink-0 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 text-sm font-semibold transition-colors">Send</button>
+      </div>
+      <div class="text-[10px] font-mono text-slate-600 mt-2 text-center">5 msgs/min &middot; answers grounded in public portfolio facts</div>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      // ---- endpoint ----
+      var PROD_ORIGIN = 'harrisonrobotics.github.io';
+      var CHAT_API = 'https://chat.harrisonruff.dev/chat';
+      if (location.href.indexOf(PROD_ORIGIN) === -1) {
+        var override = new URLSearchParams(location.search).get('chatApi');
+        if (override) CHAT_API = override;
+      }
+
+      // ---- state (client-side only; the server stores nothing) ----
+      var history = [];
+      var busy = false;
+      var greeted = false;
+
+      // ---- dom ----
+      var fab = document.getElementById('pw-fab');
+      var panel = document.getElementById('pw-panel');
+      var closeBtn = document.getElementById('pw-close');
+      var logEl = document.getElementById('pw-log');
+      var form = document.getElementById('pw-form');
+      var input = document.getElementById('pw-input');
+      var sendBtn = document.getElementById('pw-send');
+      var statusDot = document.getElementById('pw-status');
+
+      function setStatus(mode) { // 'unknown' | 'online' | 'offline'
+        statusDot.className = 'w-2 h-2 rounded-full shrink-0 ' +
+          (mode === 'online' ? 'bg-emerald-400' : mode === 'offline' ? 'bg-red-400' : 'bg-amber-400');
+      }
+      function scrollDown() { logEl.scrollTop = logEl.scrollHeight; }
+
+      function addMsg(role, text, cls) {
+        var div = document.createElement('div');
+        div.className = 'max-w-[88%] px-3.5 py-2.5 rounded-2xl text-[13px] leading-relaxed whitespace-pre-wrap break-words ' +
+          (role === 'user'
+            ? 'ml-auto bg-sky-500 text-slate-950 rounded-br-md'
+            : 'bg-surface2 border border-borderc text-slate-200 rounded-bl-md') +
+          (cls ? ' ' + cls : '');
+        div.textContent = text;
+        logEl.appendChild(div);
+        scrollDown();
+        return div;
+      }
+
+      function showTyping() {
+        var div = document.createElement('div');
+        div.className = 'pw-typing inline-block bg-surface2 border border-borderc rounded-2xl rounded-bl-md px-4 py-3';
+        div.innerHTML = '<span></span><span></span><span></span>';
+        logEl.appendChild(div);
+        scrollDown();
+        return div;
+      }
+
+      function openPanel() {
+        panel.classList.remove('pw-hidden');
+        fab.classList.add('pw-hidden');
+        if (!greeted) {
+          greeted = true;
+          addMsg('bot', "Hey \u2014 I'm Harrison's portfolio assistant. Ask me about his bin-picking cells, pick-rate metrics, vision setup, or tech stack.");
+        }
+        setTimeout(function () { input.focus(); }, 60);
+      }
+      function closePanel() {
+        panel.classList.add('pw-hidden');
+        fab.classList.remove('pw-hidden');
+      }
+
+      function sendMessage() {
+        var message = input.value.trim();
+        if (!message || busy) return;
+        input.value = '';
+        busy = true;
+        sendBtn.disabled = true;
+
+        addMsg('user', message);
+        var prior = history.slice(-6); // context BEFORE this message
+        var typing = showTyping();
+
+        fetch(CHAT_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: message, history: prior })
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            return { res: res, data: data };
+          });
+        }).then(function (out) {
+          typing.remove();
+          var res = out.res, data = out.data;
+          if (res.ok && data.reply) {
+            addMsg('bot', data.reply);
+            history.push({ role: 'user', content: message });
+            history.push({ role: 'assistant', content: data.reply });
+            setStatus('online');
+          } else if (res.status === 429) {
+            addMsg('bot', 'Whoa \u2014 rate limit reached. Give it a minute and try again.', 'text-amber-300');
+            setStatus('online');
+          } else {
+            throw new Error(data.error || ('HTTP ' + res.status));
+          }
+        }).catch(function () {
+          typing.remove();
+          // Graceful degradation \u2014 the static portfolio keeps working regardless.
+          addMsg('bot', "I can't reach the inference node right now (it may be offline or restarting). The portfolio above is fully live \u2014 browse the metrics, architecture, and simulated HMI, or try me again in a moment.", 'text-slate-400');
+          setStatus('offline');
+        }).finally(function () {
+          if (history.length > 6) history = history.slice(-6);
+          busy = false;
+          sendBtn.disabled = false;
+          input.focus();
+        });
+      }
+
+      fab.addEventListener('click', openPanel);
+      closeBtn.addEventListener('click', closePanel);
+      form.addEventListener('submit', function (e) { e.preventDefault(); sendMessage(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !panel.classList.contains('pw-hidden')) closePanel();
+      });
+
+      setStatus('unknown');
+    })();
+  </script>
 </body>
 </html>
