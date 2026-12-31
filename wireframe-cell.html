@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe Cell Starter</title>
+<style>
+  body { margin:0; background:#0a0e14; color:#cbd5e1; font:14px system-ui, sans-serif; overflow:hidden; }
+  #ui { position:fixed; top:16px; left:16px; right:16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { background:#16202e; color:#e2e8f0; border:1px solid #334155; border-radius:6px; padding:10px 14px; font:inherit; cursor:pointer; }
+  button:hover { border-color:#38bdf8; }
+  #state { font-weight:600; display:inline-flex; align-items:center; gap:7px; min-width:0;
+           border:1px solid currentColor; border-radius:999px; padding:7px 13px; letter-spacing:0.05em; }
+  #state::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; flex:none; }
+  #note { position:fixed; bottom:14px; left:16px; right:16px; color:#94a3b8; font-size:12px; text-shadow:0 1px 2px #0a0e14, 0 0 8px #0a0e14; }
+  #legend { position:fixed; bottom:38px; left:16px; display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:#94a3b8; text-shadow:0 1px 2px #0a0e14, 0 0 8px #0a0e14; }
+  #legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; }
+  #scrim { position:fixed; left:0; right:0; bottom:0; height:96px; pointer-events:none;
+           background:linear-gradient(to top, rgba(10,14,20,0.92) 30%, rgba(10,14,20,0)); }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="ui">
+  <button id="start">Start</button>
+  <button id="stop">Stop</button>
+  <button id="fault">Inject fault</button>
+  <button id="reset">Reset</button>
+  <span id="state">STOPPED</span>
+</div>
+<div id="scrim"></div>
+<div id="legend">
+  <span><i style="background:#38bdf8"></i>Robot</span>
+  <span><i style="background:#64748b"></i>Bin / rack</span>
+  <span><i style="background:#f59e0b"></i>Part</span>
+  <span><i style="background:#22c55e"></i>Vision field</span>
+</div>
+<div id="note">Simulated bin-picking cell: the robot picks parts from the bin and places them into the rack. Representative layout, not a real customer or employer cell. Drag to orbit<span id="zoomHint">, scroll to zoom</span>.</div>
+ 
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+ 
+// ---------- 1. SCENE: a world, a camera to view it, a renderer to draw it ----------
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0e14);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.7, 0.75, 0);
+// When embedded in an <iframe>, don't capture the wheel or it hijacks page scrolling.
+if (window.top !== window.self) { controls.enableZoom = false; document.getElementById('zoomHint').remove(); }
+scene.add(new THREE.GridHelper(8, 16, 0x24425c, 0x152232));
+ 
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  // Back the camera off on narrow (phone) screens so the cell still fits
+  const dist = camera.aspect < 1 ? 1.7 : 1;
+  camera.position.set(0.7 + 4.2 * dist, 0.9 + 2.6 * dist, 4.0 * dist);
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', resize);
+resize();
+ 
+// ---------- 2. WIREFRAME HELPER: any shape -> outlined shape ----------
+// The dark fill hides lines behind the shape. Remove it for a see-through look.
+function wire(geometry, color) {
+  const fill = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+    color: 0x0d141d, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+  fill.add(new THREE.LineSegments(
+    new THREE.EdgesGeometry(geometry, 20), new THREE.LineBasicMaterial({ color })));
+  return fill;
+}
+const box = (w, h, d, color) => wire(new THREE.BoxGeometry(w, h, d), color);
+const cyl = (r, h, color) => wire(new THREE.CylinderGeometry(r, r, h, 14), color);
+ 
+// ---------- 3. ROBOT: groups inside groups. Rotate a parent and its children follow ----------
+const BASE = 0.8, UPPER = 1.3, FORE = 1.2, TOOL = 0.45;   // invented dimensions
+const BLUE = 0x38bdf8;
+ 
+function joint(parent, y) {                // an empty pivot point, y above its parent
+  const g = new THREE.Group();
+  g.position.y = y;
+  parent.add(g);
+  return g;
+}
+function link(parent, length, width) {     // a box running from this pivot to the next
+  const b = box(width, length, width, BLUE);
+  b.position.y = length / 2;
+  parent.add(b);
+  const hub = cyl(width * 0.75, width * 1.5, BLUE);
+  hub.rotation.x = Math.PI / 2;
+  parent.add(hub);
+}
+const yaw = joint(scene, 0);
+const basePlate = cyl(0.5, 0.08, BLUE);          // floor plate so the robot reads as mounted
+basePlate.position.y = 0.04;
+yaw.add(basePlate);
+const pedestal = cyl(0.28, BASE, BLUE);
+pedestal.position.y = BASE / 2 + 0.08;
+yaw.add(pedestal);
+const shoulder = joint(yaw, BASE);      link(shoulder, UPPER, 0.24);
+const elbow    = joint(shoulder, UPPER); link(elbow, FORE, 0.18);
+const wrist    = joint(elbow, FORE);     link(wrist, TOOL, 0.09);
+const tip      = joint(wrist, TOOL);     // the "TCP"
+ 
+// ---------- 4. INVERSE KINEMATICS: XYZ target -> joint angles, tool pointing down ----------
+function solve(x, y, z) {
+  const r = Math.hypot(x, z), h = y + TOOL - BASE;
+  const d = Math.hypot(r, h);
+  if (d > UPPER + FORE || d < Math.abs(UPPER - FORE)) throw new Error(`Out of reach: ${x}, ${y}, ${z}`);
+  const a = Math.atan2(h, r) + Math.acos((UPPER**2 + d**2 - FORE**2) / (2 * UPPER * d));
+  const b = Math.atan2(h - UPPER * Math.sin(a), r - UPPER * Math.cos(a));
+  return [Math.atan2(-z, x), a - Math.PI / 2, b - a, -Math.PI / 2 - b];
+}
+function setJoints(q) {
+  yaw.rotation.y = q[0]; shoulder.rotation.z = q[1]; elbow.rotation.z = q[2]; wrist.rotation.z = q[3];
+}
+ 
+// ---------- 5. BIN, RACK, CAMERA, PARTS (Y is up, 1 unit is roughly half a metre) ----------
+const GREY = 0x64748b, ORANGE = 0xf59e0b, PART = 0.2;
+const BIN = { x: 1.5, z: 1.1 }, RACK = { x: 1.4, z: -1.2, top: 0.5 };
+ 
+function place(obj, x, y, z) { obj.position.set(x, y, z); scene.add(obj); }
+for (const s of [-1, 1]) {
+  place(box(1.2, 0.5, 0.04, GREY), BIN.x, 0.25, BIN.z + s * 0.45);
+  place(box(0.04, 0.5, 0.9, GREY), BIN.x + s * 0.6, 0.25, BIN.z);
+}
+place(box(1.2, RACK.top, 0.8, GREY), RACK.x, RACK.top / 2, RACK.z);
+place(box(0.35, 0.12, 0.14, GREY), BIN.x, 2.4, BIN.z);
+const view = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.ConeGeometry(0.7, 1.9, 4, 1, false, Math.PI / 4)),
+  new THREE.LineBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.35 }));
+place(view, BIN.x, 1.4, BIN.z);
+ 
+const parts = [], slots = [];
+for (let i = 0; i < 6; i++) {
+  const col = i % 3 - 1, row = i < 3 ? -1 : 1;
+  slots.push([RACK.x + col * 0.36, RACK.top + PART / 2, RACK.z + row * 0.2]);
+  parts.push(box(PART, PART, PART, ORANGE));
+}
+function fillBin() {
+  parts.forEach((p, i) => {
+    scene.attach(p);
+    p.position.set(BIN.x + (i % 3 - 1) * 0.34, 0.15, BIN.z + (i < 3 ? -0.2 : 0.2));
+    p.rotation.set(0, Math.random() * Math.PI, 0);
+  });
+}
+ 
+// ---------- 6. MOTION: a list of moves, like a TP program ----------
+const HOME = [1.3, 1.6, 0], UP = 0.6;
+function program(i) {
+  const p = parts[i], [sx, sy, sz] = slots[i];
+  const { x, y, z } = p.position, top = PART / 2;
+  return [
+    { to: [x, y + top + UP, z], sec: 0.9 },
+    { to: [x, y + top, z], sec: 0.6, then: () => tip.attach(p) },             // vacuum on
+    { to: [x, y + top + UP, z], sec: 0.6 },
+    { to: [sx, sy + top + UP, sz], sec: 1.2 },
+    { to: [sx, sy + top, sz], sec: 0.6, then: () => {                         // vacuum off
+        scene.attach(p); p.position.set(sx, sy, sz); p.rotation.set(0, 0, 0); } },
+    { to: [sx, sy + top + UP, sz], sec: 0.5 },
+  ];
+}
+let index, moves, from, t;
+function restart() { fillBin(); index = 0; moves = program(0); t = 0; }
+from = solve(...HOME);
+setJoints(from);
+restart();
+ 
+function step(dt) {
+  const m = moves[0], goal = solve(...m.to);
+  t = Math.min(t + dt / m.sec, 1);
+  const ease = t * t * (3 - 2 * t);                       // slow start, slow stop
+  setJoints(from.map((v, k) => v + (goal[k] - v) * ease)); // joint move: blend every angle
+  if (t < 1) return;
+  m.then?.();
+  from = goal; t = 0; moves.shift();
+  if (moves.length) return;
+  if (++index < parts.length) moves = program(index); else restart();
+}
+ 
+// ---------- 7. STATE MACHINE: only Start can make it RUNNING ----------
+let state = 'STOPPED';
+const label = document.getElementById('state');
+const COLORS = { STOPPED: '#94a3b8', RUNNING: '#22c55e', FAULT: '#f87171' };
+function setState(s) { state = s; label.textContent = s; label.style.color = COLORS[s]; }
+const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+on('start', () => { if (state === 'STOPPED') setState('RUNNING'); });
+on('stop',  () => { if (state === 'RUNNING') setState('STOPPED'); });
+on('fault', () => setState('FAULT'));
+on('reset', () => { if (state === 'FAULT') setState('STOPPED'); });
+setState('STOPPED');
+ 
+// ---------- 8. LOOP: runs every frame ----------
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (state === 'RUNNING') step(dt);
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
+ 
