@@ -157,6 +157,7 @@ function fillBin() {
  
 // ---------- 6. MOTION: a list of moves, like a TP program ----------
 const HOME = [1.3, 1.6, 0], UP = 0.6;
+function heldPart() { return parts.find((p) => p.parent === tip) || null; }
 function program(i) {
   const p = parts[i], [sx, sy, sz] = slots[i];
   const { x, y, z } = p.position, top = PART / 2;
@@ -191,20 +192,111 @@ function step(dt) {
 // ---------- 7. STATE MACHINE: only Start can make it RUNNING ----------
 let state = 'STOPPED';
 const label = document.getElementById('state');
-const COLORS = { STOPPED: '#94a3b8', RUNNING: '#22c55e', FAULT: '#f87171' };
+const COLORS = { STOPPED: '#94a3b8', RUNNING: '#22c55e', FAULT: '#f87171', RECOVERING: '#f59e0b' };
 function setState(s) { state = s; label.textContent = s; label.style.color = COLORS[s]; }
+
+// Return-to-home motion, run while RECOVERING (the HMI's "homing axes" phase).
+// If the gripper is still holding a part, this is a real recovery: carry it to the nearest
+// surface (bin or rack), lower, release it there, then go HOME. If the gripper is empty,
+// just ease back to HOME. Either way the cell is re-armed for a fresh cycle on the next
+// START (see cmdStart) — recovery itself never refills or scrambles the bin.
+const HOME_JOINTS = solve(...HOME);
+let recFrom = null, recT = 0, recMoves = null;
+function startHoming() {
+  recFrom = [yaw.rotation.y, shoulder.rotation.z, elbow.rotation.z, wrist.rotation.z];
+  recT = 0;
+  const held = heldPart();
+  if (!held) { recMoves = [{ to: HOME, sec: 2.0 }]; return; }
+  // Nearest surface = whichever of bin/rack the gripped part is horizontally closer to.
+  const wp = new THREE.Vector3(); held.getWorldPosition(wp);
+  const toRack = Math.hypot(wp.x - RACK.x, wp.z - RACK.z) <= Math.hypot(wp.x - BIN.x, wp.z - BIN.z);
+  if (toRack) {
+    const i = parts.indexOf(held), [sx, sy, sz] = slots[i];
+    recMoves = [
+      { to: [sx, sy + UP, sz], sec: 0.7 },
+      { to: [sx, sy, sz], sec: 0.45, then: () => { scene.attach(held); held.position.set(sx, sy, sz); held.rotation.set(0, 0, 0); } },
+      { to: [sx, sy + UP, sz], sec: 0.4 },
+      { to: HOME, sec: 0.9 },
+    ];
+  } else {
+    recMoves = [
+      { to: [BIN.x, 0.95, BIN.z], sec: 0.7 },
+      { to: [BIN.x, 0.5, BIN.z], sec: 0.45, then: () => { scene.attach(held); held.position.set(BIN.x + (Math.random() - 0.5) * 0.3, 0.15, BIN.z + (Math.random() - 0.5) * 0.3); held.rotation.set(0, Math.random() * Math.PI, 0); } },
+      { to: [BIN.x, 0.95, BIN.z], sec: 0.4 },
+      { to: HOME, sec: 0.9 },
+    ];
+  }
+}
+function stepHoming(dt) {
+  if (!recMoves.length) return;
+  const m = recMoves[0];
+  const goal = solve(...m.to);
+  recT = Math.min(recT + dt / m.sec, 1);
+  const e = recT * recT * (3 - 2 * recT);
+  setJoints(recFrom.map((v, k) => v + (goal[k] - v) * e));
+  if (recT < 1) return;
+  m.then && m.then();
+  recFrom = goal; recT = 0; recMoves.shift();
+  if (recMoves.length) return;
+  from = HOME_JOINTS.slice();  // motion system re-arms at home; fresh cycle on next START
+}
+
+// Command handlers — shared by the on-screen buttons and the HMI postMessage bridge.
+let needFreshCycle = false;  // set when recovery ends; the next START re-arms a clean cycle
+function cmdStart() {
+  if (state !== 'STOPPED') return;
+  if (needFreshCycle) { restart(); needFreshCycle = false; }
+  setState('RUNNING');
+}
+function cmdStop()  { if (state === 'RUNNING') setState('STOPPED'); }
+function cmdFault() { setState('FAULT'); }
+function cmdRecover() { setState('RECOVERING'); startHoming(); }
+function cmdReset() {
+  if (state === 'RECOVERING') {
+    // Guarantee the axes land homed even if the recovery animation was starved (e.g. a
+    // backgrounded tab throttling requestAnimationFrame) before the reset arrived. The bin
+    // is deliberately NOT refilled here — that would scramble placed parts. The next START
+    // re-arms a fresh cycle instead.
+    setJoints(HOME_JOINTS);
+    from = HOME_JOINTS.slice();
+    needFreshCycle = true;
+    setState('STOPPED');
+  } else if (state === 'FAULT') {
+    setState('STOPPED');
+  }
+}
 const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
-on('start', () => { if (state === 'STOPPED') setState('RUNNING'); });
-on('stop',  () => { if (state === 'RUNNING') setState('STOPPED'); });
-on('fault', () => setState('FAULT'));
-on('reset', () => { if (state === 'FAULT') setState('STOPPED'); });
+on('start', cmdStart);
+on('stop',  cmdStop);
+on('fault', cmdFault);
+on('reset', cmdReset);
+// When embedded in the portfolio, the parent HMI is the single controller. Hide the local
+// buttons so the two panels can't be driven independently and drift out of sync.
+// Opening this file standalone keeps the buttons.
+if (window.top !== window.self) {
+  ['start', 'stop', 'fault', 'reset'].forEach((id) => { document.getElementById(id).style.display = 'none'; });
+}
 setState('STOPPED');
+
+// HMI bridge: the portfolio's Fanuc HMI (parent page) drives this cell via postMessage.
+// Only same-origin senders with a well-formed command are accepted.
+window.addEventListener('message', (event) => {
+  if (event.origin !== window.location.origin) return;
+  const d = event.data;
+  if (!d || d.type !== 'hmi-command') return;
+  if (d.action === 'start') cmdStart();
+  else if (d.action === 'stop') cmdStop();
+  else if (d.action === 'fault') cmdFault();
+  else if (d.action === 'recover') cmdRecover();
+  else if (d.action === 'reset') cmdReset();
+});
  
 // ---------- 8. LOOP: runs every frame ----------
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (state === 'RUNNING') step(dt);
+  else if (state === 'RECOVERING') stepHoming(dt);
   controls.update();
   renderer.render(scene, camera);
 });

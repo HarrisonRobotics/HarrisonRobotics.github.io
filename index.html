@@ -3,7 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Harrison Ruff | Robotics Systems &amp; Vision Integrator — FDE Portfolio</title>
+  <title>Harrison Ruff | Robotics Systems &amp; Vision Integrator</title>
+
+  <!-- Favicon (glyph mark) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
+  <link rel="apple-touch-icon" href="assets/favicon-180.png" />
+
+  <!-- Open Graph / social preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://harrisonrobotics.github.io/" />
+  <meta property="og:title" content="Harrison Ruff | Robotics Systems &amp; Vision Integrator" />
+  <meta property="og:description" content="Zero-to-one deployment of random bin-picking cells. Fanuc CRX + 4D vision, 93%+ sustained pick rate." />
+  <meta property="og:image" content="https://harrisonrobotics.github.io/assets/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Harrison Ruff | Robotics Systems &amp; Vision Integrator" />
+  <meta name="twitter:description" content="Zero-to-one deployment of random bin-picking cells. Fanuc CRX + 4D vision, 93%+ sustained pick rate." />
+  <meta name="twitter:image" content="https://harrisonrobotics.github.io/assets/og-card.png" />
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -116,7 +135,7 @@
   <header class="sticky top-0 z-50 backdrop-blur-md bg-[#0b0f14]/85 border-b border-borderc">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <a href="#top" class="flex items-center gap-2.5 group">
-        <span class="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-400/30 flex items-center justify-center text-sky-400 font-mono font-bold text-sm">HR</span>
+        <img src="assets/robot-arm-cyan.png" alt="Harrison Ruff — robotics mark" class="h-12 w-auto" />
         <span class="font-semibold tracking-tight text-slate-100 group-hover:text-sky-300 transition-colors">Harrison Ruff</span>
       </a>
 
@@ -152,12 +171,14 @@
           Harrison Ruff
         </h1>
         <p class="text-lg sm:text-2xl font-medium text-sky-400">
-          Robotics Systems &amp; Vision Integrator <span class="text-slate-600 mx-1">|</span> Forward Deployed Engineering
+          Robotics Systems &amp; Vision Integrator
         </p>
         <p class="text-xs sm:text-sm font-mono text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>Charlotte, NC Metro</span>
           <span class="text-slate-600">•</span>
           <span>Open to 40–80% Travel</span>
+          <span class="text-slate-600">•</span>
+          <span>Seeking forward deployed roles</span>
           <span class="text-slate-600">•</span>
           <span>U.S. Citizen + Passport</span>
         </p>
@@ -249,19 +270,34 @@
             <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Vision Recovery</span>
             <span class="w-2 h-2 rounded-full bg-violet-400"></span>
           </div>
-          <div class="text-3xl sm:text-4xl font-extrabold font-mono text-white tracking-tight">Sub-mm</div>
+          <div class="text-3xl font-extrabold font-mono text-white tracking-tight">Re-mastered</div>
           <p class="text-xs text-slate-400 mt-3 leading-relaxed">
-            Restored vision-guided pick accuracy on a de-mastered Fanuc CRX using factory mastering data.
+            Restored vision-guided random bin picking on a de-mastered Fanuc CRX using factory mastering data.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- ======================== 3. ARCHITECTURE DIAGRAM ======================== -->
+    <!-- ======================== 3. MY PATH ======================== -->
+    <section id="path" class="space-y-5">
+      <div class="border-b border-borderc pb-3">
+        <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">02 // My Path</p>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">From the Floor to Building Cells</h2>
+      </div>
+      <p class="text-slate-300 text-[16px] leading-relaxed max-w-3xl">
+        I started as a laborer at The Light Source, a Charlotte-area manufacturer, in 2022. About two years in, I began recovering and
+        maintaining Fanuc robots, and within a year I was programming them for new parts. I kept asking our engineer to
+        show me how to set up a cell. Finally he said, &lsquo;Go back there and grab one and figure it out.&rsquo; He showed
+        me backups and digital I/O, and I worked out the rest. Three months later I had a working random bin-picking
+        cell. By month five, I&rsquo;d tuned it from 75&ndash;80% to over 90%. I&rsquo;m now building my second.
+      </p>
+    </section>
+
+    <!-- ======================== 4. ARCHITECTURE DIAGRAM ======================== -->
     <section id="architecture" class="space-y-5">
       <div class="flex items-end justify-between border-b border-borderc pb-3">
         <div>
-          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">02 // System Design</p>
+          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">03 // System Design</p>
           <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">4D Random Bin-Picking Architecture</h2>
         </div>
         <span class="hidden sm:inline text-xs font-mono text-slate-500">DIRECT BIN-TO-RACK PIPELINE</span>
@@ -447,11 +483,11 @@
       </div>
     </section>
 
-    <!-- ======================== 4. 3D CELL VISUALIZATION ======================== -->
+    <!-- ======================== 5. 3D CELL VISUALIZATION ======================== -->
     <section id="cell" class="space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-borderc pb-3 gap-2">
         <div>
-          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">03 // 3D Cell Visualization</p>
+          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">04 // 3D Cell Visualization</p>
           <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Bin-Picking Cell &mdash; 3D View</h2>
         </div>
         <span class="text-xs font-mono text-sky-300/90 bg-sky-500/10 border border-sky-400/25 px-2.5 py-1 rounded-md w-fit">
@@ -465,16 +501,16 @@
       </p>
 
       <div class="panel rounded-2xl overflow-hidden shadow-2xl shadow-black/50 bg-[#0a0e14]">
-        <iframe src="wireframe-cell.html" title="Simulated 3D bin-picking cell" loading="lazy"
+        <iframe id="cellFrame" src="wireframe-cell.html" title="Simulated 3D bin-picking cell" loading="lazy"
                 class="w-full block border-0" style="height:clamp(400px, 60vh, 620px);"></iframe>
       </div>
     </section>
 
-    <!-- ======================== 5. INTERACTIVE SIMULATED FANUC WEB HMI ======================== -->
+    <!-- ======================== 6. INTERACTIVE SIMULATED FANUC WEB HMI ======================== -->
     <section id="hmi" class="space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-borderc pb-3 gap-2">
         <div>
-          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">04 // Live Interactive Demo</p>
+          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">05 // Live Interactive Demo</p>
           <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Simulated Fanuc Web HMI</h2>
         </div>
         <span class="text-xs font-mono text-amber-300/90 bg-amber-500/10 border border-amber-400/25 px-2.5 py-1 rounded-md w-fit">
@@ -615,11 +651,11 @@
       </div>
     </section>
 
-    <!-- ======================== 6. TECHNICAL STACK ======================== -->
+    <!-- ======================== 7. TECHNICAL STACK ======================== -->
     <section id="stack" class="space-y-5">
       <div class="flex items-end justify-between border-b border-borderc pb-3">
         <div>
-          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">05 // Capabilities</p>
+          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">06 // Capabilities</p>
           <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Technical Stack &amp; Field Capabilities</h2>
         </div>
       </div>
@@ -676,7 +712,7 @@
       </div>
     </section>
 
-    <!-- ======================== 7. FOOTER & CONTACT ======================== -->
+    <!-- ======================== 8. FOOTER & CONTACT ======================== -->
     <footer id="contact" class="border-t border-borderc pt-8 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-slate-400">
       <div class="space-y-1">
         <div class="text-slate-200 font-semibold">
@@ -684,9 +720,23 @@
           <a href="mailto:harrisonruff.robotics@gmail.com" class="hover:text-sky-400 transition-colors">harrisonruff.robotics@gmail.com</a>
         </div>
         <div>Charlotte, NC Metro • Open to 40–80% Travel • U.S. Citizen + Passport</div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
+          <a href="https://www.linkedin.com/in/harrison-ruff/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-sky-400 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.55C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.73V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+            LinkedIn
+          </a>
+          <a href="https://github.com/HarrisonRobotics" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-sky-400 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.6-1.8-1.6-1.8-1.3-.9.1-.9.1-.9 1.4.1 2.2 1.5 2.2 1.5 1.2 2.1 3.3 1.5 4.1 1.1.1-.9.5-1.5 1-1.8-3.7-.4-7.5-1.8-7.5-8.1 0-1.8.6-3.2 1.7-4.4-.2-.4-.7-2.1.1-4.4 0 0 1.4-.4 4.5 1.7a15.6 15.6 0 0 1 8.2 0c3.1-2.1 4.5-1.7 4.5-1.7.9 2.3.3 4 .2 4.4 1 1.2 1.7 2.6 1.7 4.4 0 6.3-3.8 7.7-7.5 8.1.6.5 1.1 1.5 1.1 3v4.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+            GitHub
+          </a>
+        </div>
       </div>
-      <div class="text-slate-500 text-left sm:text-right">
-        Static portfolio on GitHub Pages • Chat widget isolated from private services
+      <div class="text-slate-500 text-left sm:text-right space-y-2">
+        <div class="flex items-center gap-2.5 sm:justify-end">
+          <img src="assets/snowboarder.png" alt="" class="h-6 w-auto opacity-80" />
+          <span class="text-slate-500">off the clock</span>
+        </div>
+        <div>Static portfolio on GitHub Pages • Chat widget isolated from private services</div>
       </div>
     </footer>
 
@@ -703,7 +753,7 @@
       };
 
       const state = {
-        mode: 'STOPPED', // STOPPED | READY | RUNNING | FAULT | RECOVERING
+        mode: 'STOPPED', // STOPPED | RUNNING | FAULT | RECOVERING
         cycles: 0,
         successes: 0,
         speed: 75,
@@ -711,6 +761,7 @@
         gripper: 'Dual-Cup Vacuum',
         timerId: null,
         recoverTimerId: null,
+        homingTimerId: null,
       };
 
       // DOM elements
@@ -782,15 +833,6 @@
           setNodePill(nodeEls.lr1, 'HOMING', 'text-amber-300');
           setNodePill(nodeEls.lr2, 'HOMING', 'text-amber-300');
           setNodePill(nodeEls.cnc, 'SYNCING', 'text-sky-300');
-        } else if (state.mode === 'READY') {
-          // Fault cleared + axes homed, but motion is NOT authorized. Operator must press CELL START.
-          elDot.className += 'bg-sky-400';
-          elBadge.textContent = 'READY';
-          elBadge.className = 'px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/40 font-bold';
-          setNodePill(nodeEls.crx, 'HOMED', 'text-sky-300');
-          setNodePill(nodeEls.lr1, 'HOMED', 'text-sky-300');
-          setNodePill(nodeEls.lr2, 'HOMED', 'text-sky-300');
-          setNodePill(nodeEls.cnc, 'DOOR OK', 'text-sky-300');
         } else {
           elDot.className += 'bg-slate-500';
           elBadge.textContent = 'STOPPED';
@@ -822,6 +864,10 @@
           clearTimeout(state.recoverTimerId);
           state.recoverTimerId = null;
         }
+        if (state.homingTimerId) {
+          clearTimeout(state.homingTimerId);
+          state.homingTimerId = null;
+        }
       }
 
       function runCycleTick() {
@@ -847,37 +893,61 @@
         renderUI();
       }
 
+      // Bridge: forward committed HMI actions to the embedded 3D cell (wireframe-cell.html).
+      function sendCellCommand(action) {
+        const frame = document.getElementById('cellFrame');
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: 'hmi-command', action }, window.location.origin);
+        }
+      }
+
       function startCell() {
         if (state.mode === 'FAULT') {
           addLog('Cannot start cell while FAULT is active. Run FAULT RESET or AUTO-RECOVERY, then CELL START.', 'err');
           return;
         }
+        if (state.mode === 'RECOVERING') {
+          addLog('Cannot start cell during AUTO-RECOVERY. Wait for the recovery sequence to complete.', 'warn');
+          return;
+        }
         if (state.mode === 'RUNNING') return;
-        const resumed = state.mode === 'READY';
         state.mode = 'RUNNING';
-        addLog(resumed
-          ? `Production RESUMED after recovery — ${state.sku} | ${state.gripper} | Speed Override: ${state.speed}%`
-          : `Cell STARTED — ${state.sku} | ${state.gripper} | Speed Override: ${state.speed}%`, 'sys');
+        sendCellCommand('start');
+        addLog(`Cell STARTED — ${state.sku} | ${state.gripper} | Speed Override: ${state.speed}%`, 'sys');
         renderUI();
         runCycleTick();
         state.timerId = setInterval(runCycleTick, 1900);
       }
 
       function stopCell() {
-        stopTimers();
-        if (state.mode === 'STOPPED') return;
-        state.mode = 'STOPPED';
-        addLog('Cell STOPPED by operator command.', 'info');
-        renderUI();
+        // STOP is only meaningful for a RUNNING cell. From FAULT/RECOVERING the cell is
+        // already interlocked/held, and sending 'stop' would desync it from the HMI, so
+        // it is a no-op with operator feedback instead.
+        if (state.mode === 'RUNNING') {
+          stopTimers();
+          state.mode = 'STOPPED';
+          sendCellCommand('stop');
+          addLog('Cell STOPPED by operator command.', 'info');
+          renderUI();
+        } else if (state.mode === 'FAULT') {
+          addLog('CELL STOP is a no-op while interlocked in FAULT. Clear the fault with FAULT RESET or AUTO-RECOVERY.', 'warn');
+        } else if (state.mode === 'RECOVERING') {
+          addLog('CELL STOP is a no-op during AUTO-RECOVERY. Wait for the recovery sequence to complete.', 'warn');
+        }
       }
 
       function resetFault() {
-        stopTimers();
+        if (state.mode === 'RECOVERING') {
+          addLog('AUTO-RECOVERY already in progress — the fault register will clear automatically.', 'info');
+          return;
+        }
         if (state.mode !== 'FAULT') {
           addLog('No active fault to clear.', 'info');
           return;
         }
+        stopTimers();
         state.mode = 'STOPPED';
+        sendCellCommand('reset');
         addLog('Fault register cleared. Ready for CELL START.', 'ok');
         renderUI();
       }
@@ -885,6 +955,7 @@
       function injectFault() {
         stopTimers();
         state.mode = 'FAULT';
+        sendCellCommand('fault');
         addLog('ALARM [AP-404]: Vision confidence drop — metal chips/oil detected on bin surface.', 'err');
         addLog('Cell interlocked & held safe. Recommend AUTO-RECOVERY.', 'warn');
         renderUI();
@@ -898,23 +969,26 @@
         }
         stopTimers();
         state.mode = 'RECOVERING';
+        sendCellCommand('recover');
         addLog('AUTO-RECOVERY initiated: Running air-purge nozzle routine...', 'warn');
         renderUI();
 
-        state.recoverTimerId = setTimeout(() => {
+        state.homingTimerId = setTimeout(() => {
+          if (state.mode !== 'RECOVERING') return;
           addLog('Homing CRX-10iA/L, LR Mate #1, LR Mate #2 & checking RoboDrill door interlock...', 'sys');
         }, 1000);
 
         // Completion: purge + homing + re-scan done. Per controls-safety practice, clearing a
-        // fault must NEVER authorize motion by itself — the cell lands in READY (homed, fault
-        // register cleared) and the operator must press CELL START to resume production.
+        // fault must NEVER authorize motion by itself — the cell lands in STOPPED (homed, fault
+        // register cleared) and the operator must press CELL START to run.
         state.recoverTimerId = setTimeout(() => {
           if (state.mode !== 'RECOVERING') return;
           addLog('Apera Vue 4D re-scan complete. Pose confidence restored to 96.4%.', 'ok');
-          state.mode = 'READY';
-          addLog('Recovery complete — axes homed, fault register cleared, air purge done. Cell is SAFE but NOT authorized to move. Press CELL START to resume.', 'sys');
+          state.mode = 'STOPPED';
+          sendCellCommand('reset');
+          addLog('Recovery complete — axes homed, fault register cleared, air purge done. Cell is SAFE and STOPPED. Press CELL START to run.', 'sys');
           renderUI();
-        }, 2300);
+        }, 2900);
       }
 
       // Wire events
@@ -950,7 +1024,7 @@
       renderUI();
     })();
   </script>
-  <!-- ======================== 8. "ASK ABOUT MY WORK" CHAT WIDGET ======================== -->
+  <!-- ======================== 9. "ASK ABOUT MY WORK" CHAT WIDGET ======================== -->
   <!-- Additive floating assistant. The static portfolio is fully functional without it;
        if the inference node is unreachable the widget degrades to a friendly notice and
        never blocks the page. Endpoint is overridable via ?chatApi= for local testing
