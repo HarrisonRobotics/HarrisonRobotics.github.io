@@ -126,6 +126,8 @@
       background: #253447;
       border-radius: 9999px;
     }
+    /* Keep anchor targets clear of the sticky header */
+    html { scroll-padding-top: 5rem; }
   </style>
 </head>
 
@@ -483,12 +485,12 @@
       </div>
     </section>
 
-    <!-- ======================== 5. 3D CELL VISUALIZATION ======================== -->
+    <!-- ======================== 5. INTERACTIVE CELL + HMI DEMO ======================== -->
     <section id="cell" class="space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-borderc pb-3 gap-2">
         <div>
-          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">04 // 3D Cell Visualization</p>
-          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Bin-Picking Cell &mdash; 3D View</h2>
+          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">04 // Interactive Cell Demo</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Bin-Picking Cell &mdash; 3D View &amp; Control HMI</h2>
         </div>
         <span class="text-xs font-mono text-sky-300/90 bg-sky-500/10 border border-sky-400/25 px-2.5 py-1 rounded-md w-fit">
           INTERACTIVE &mdash; DRAG TO ORBIT
@@ -496,38 +498,26 @@
       </div>
 
       <p class="text-slate-400 max-w-3xl text-sm sm:text-[15px] leading-relaxed">
-        A wireframe simulation of the cell: the robot picks parts from the bin and places them into the rack,
-        with a live state machine and fault injection. Press Start to run the cycle, or inject a fault to watch recovery.
+        A wireframe simulation of the cell with its control HMI right below: the robot picks parts from the bin
+        and places them into the rack, driven by a live state machine. The HMI drives the 3D view directly &mdash;
+        press CELL START to run the cycle, inject a fault, and watch recovery carry the part to the nearest surface
+        and home the arm. Drag the 3D view to orbit.
       </p>
 
       <div class="panel rounded-2xl overflow-hidden shadow-2xl shadow-black/50 bg-[#0a0e14]">
         <iframe id="cellFrame" src="wireframe-cell.html" title="Simulated 3D bin-picking cell" loading="lazy"
                 class="w-full block border-0" style="height:clamp(400px, 60vh, 620px);"></iframe>
-      </div>
-    </section>
-
-    <!-- ======================== 6. INTERACTIVE SIMULATED FANUC WEB HMI ======================== -->
-    <section id="hmi" class="space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-borderc pb-3 gap-2">
-        <div>
-          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">05 // Live Interactive Demo</p>
-          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Simulated Fanuc Web HMI</h2>
-        </div>
-        <span class="text-xs font-mono text-amber-300/90 bg-amber-500/10 border border-amber-400/25 px-2.5 py-1 rounded-md w-fit">
-          SIMULATION MODE — MOCK TELEMETRY
-        </span>
-      </div>
-
-      <!-- HMI Outer Bezel -->
-      <div class="panel rounded-2xl overflow-hidden border border-slate-700/70 shadow-2xl shadow-black/50">
-        <!-- HMI Title Bar -->
+      <!-- HMI shares one frame with the 3D view above; #hmi anchor kept for the nav/CTA links -->
+      <div id="hmi" class="scroll-mt-24 border-t border-borderc">
+        <!-- HMI Title Bar — doubles as the divider between the 3D view and the controls -->
         <div class="bg-[#0e151f] border-b border-borderc px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div id="hmiStatusDot" class="w-3 h-3 rounded-full bg-slate-500"></div>
-            <span class="font-mono text-xs sm:text-sm font-semibold text-white tracking-wide">CELL-01 // MULTI-ROBOT ORCHESTRATOR</span>
+            <span class="font-mono text-xs sm:text-sm font-semibold text-white tracking-wide">WIRE FRAME ROBOT + CUSTOM HMI INTERFACE</span>
           </div>
 
           <div class="flex items-center gap-3 font-mono text-xs">
+            <span class="text-[10px] uppercase tracking-wider text-amber-300/90 bg-amber-500/10 border border-amber-400/25 px-2 py-0.5 rounded-md">Simulation</span>
             <span class="text-slate-400">STATE:</span>
             <span id="hmiStatusBadge" class="px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-bold">STOPPED</span>
           </div>
@@ -649,13 +639,14 @@
           </div>
         </div>
       </div>
+      </div>
     </section>
 
-    <!-- ======================== 7. TECHNICAL STACK ======================== -->
+    <!-- ======================== 6. TECHNICAL STACK ======================== -->
     <section id="stack" class="space-y-5">
       <div class="flex items-end justify-between border-b border-borderc pb-3">
         <div>
-          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">06 // Capabilities</p>
+          <p class="text-xs font-mono text-sky-400 uppercase tracking-widest">05 // Capabilities</p>
           <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Technical Stack &amp; Field Capabilities</h2>
         </div>
       </div>
@@ -712,7 +703,7 @@
       </div>
     </section>
 
-    <!-- ======================== 8. FOOTER & CONTACT ======================== -->
+    <!-- ======================== 7. FOOTER & CONTACT ======================== -->
     <footer id="contact" class="border-t border-borderc pt-8 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-slate-400">
       <div class="space-y-1">
         <div class="text-slate-200 font-semibold">
@@ -1024,7 +1015,7 @@
       renderUI();
     })();
   </script>
-  <!-- ======================== 9. "ASK ABOUT MY WORK" CHAT WIDGET ======================== -->
+  <!-- ======================== 8. "ASK ABOUT MY WORK" CHAT WIDGET ======================== -->
   <!-- Additive floating assistant. The static portfolio is fully functional without it;
        if the inference node is unreachable the widget degrades to a friendly notice and
        never blocks the page. Endpoint is overridable via ?chatApi= for local testing
