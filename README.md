@@ -10,12 +10,12 @@ I architect, commission, and maintain zero-to-one industrial automation cells â€
 - **97.7% peak pick rate** over 557 cycles (20.7 s avg) on a custom Fanuc CRX + Apera Vue 4D random bin-picking cell
 - **93%+ sustained pick rate** across standard production SKUs with direct bin-to-rack placement (no secondary regrip)
 - **83% pick rate** (1,514 cycles / 10 hrs) on a narrow-surface part where suction EOAT overhangs part edges
-- **Sub-mm vision recovery** restoring a de-mastered CRX using factory mastering data
+- **Re-mastered a CRX** using factory mastering data to restore vision-guided picking.
 
 ## Core Stack
 - **Robotics & Vision:** Fanuc CRX / LR Mate 200 / RoboDrill, TP programming, Apera Vue 4D vision, camera calibration & coordinate transforms, digital I/O, pneumatics
 - **Software & Web:** Python, C++, C#, JavaScript, HTML/CSS, Linux (Ubuntu), Ethernet comms
-- **Hardware & Prototyping:** Autodesk Fusion 360, AutoCAD, 3D printing, Arduino
+- **Hardware & Prototyping:** Autodesk Fusion 360, 3D printing, Arduino
 
 ---
 

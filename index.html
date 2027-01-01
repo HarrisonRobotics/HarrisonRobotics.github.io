@@ -143,9 +143,9 @@
 
       <nav class="hidden md:flex items-center gap-6 text-sm text-slate-400">
         <a href="#metrics" class="hover:text-sky-300 transition-colors">Metrics</a>
+        <a href="#path" class="hover:text-sky-300 transition-colors">My Path</a>
         <a href="#architecture" class="hover:text-sky-300 transition-colors">Architecture</a>
-        <a href="#cell" class="hover:text-sky-300 transition-colors">3D Cell</a>
-        <a href="#hmi" class="hover:text-sky-300 transition-colors">Interactive HMI</a>
+        <a href="#hmi" class="hover:text-sky-300 transition-colors">Live Demo</a>
         <a href="#stack" class="hover:text-sky-300 transition-colors">Tech Stack</a>
         <a href="#contact" class="hover:text-sky-300 transition-colors">Contact</a>
       </nav>
@@ -504,16 +504,16 @@
         and home the arm. Drag the 3D view to orbit.
       </p>
 
-      <div class="panel rounded-2xl overflow-hidden shadow-2xl shadow-black/50 bg-[#0a0e14]">
+      <div id="hmi" class="panel rounded-2xl overflow-hidden shadow-2xl shadow-black/50 bg-[#0a0e14] scroll-mt-24">
         <iframe id="cellFrame" src="wireframe-cell.html" title="Simulated 3D bin-picking cell" loading="lazy"
                 class="w-full block border-0" style="height:clamp(400px, 60vh, 620px);"></iframe>
-      <!-- HMI shares one frame with the 3D view above; #hmi anchor kept for the nav/CTA links -->
-      <div id="hmi" class="scroll-mt-24 border-t border-borderc">
+      <!-- HMI shares one frame with the 3D view; the #hmi anchor + scroll offset ride on the shared panel -->
+      <div class="border-t border-borderc">
         <!-- HMI Title Bar — doubles as the divider between the 3D view and the controls -->
         <div class="bg-[#0e151f] border-b border-borderc px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div id="hmiStatusDot" class="w-3 h-3 rounded-full bg-slate-500"></div>
-            <span class="font-mono text-xs sm:text-sm font-semibold text-white tracking-wide">WIRE FRAME ROBOT + CUSTOM HMI INTERFACE</span>
+            <span class="font-mono text-xs sm:text-sm font-semibold text-white tracking-wide">BIN-PICKING CELL // CUSTOM HMI</span>
           </div>
 
           <div class="flex items-center gap-3 font-mono text-xs">
@@ -866,8 +866,9 @@
         const profile = SKU_PROFILES[state.sku];
         state.cycles += 1;
 
-        const roll = Math.random() * 100;
-        const ok = roll <= profile.baseRate;
+        // First 10 picks always succeed for a clean demo opening;
+        // after that the SKU's probabilistic pick rate applies.
+        const ok = state.cycles <= 10 || Math.random() * 100 <= profile.baseRate;
         if (ok) state.successes += 1;
 
         // Scale cycle time inversely with speed override
