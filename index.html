@@ -664,6 +664,7 @@
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">HTML / CSS</span>
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Linux (Ubuntu)</span>
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Ethernet Comms</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Self-Hosted LLMs</span>
           </div>
         </div>
 
@@ -1002,7 +1003,7 @@
         <span id="pw-status" class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="connection status"></span>
         <div class="min-w-0">
           <div class="text-sm font-semibold text-slate-100 leading-tight truncate">Ask about my work</div>
-          <div class="text-[10px] font-mono text-slate-500 tracking-wide">PUBLIC FACTS ONLY &middot; LOCAL MODEL</div>
+          <div class="text-[10px] font-mono text-slate-400 tracking-wide">RUNS ON MY OWN AI SERVER &middot; PUBLIC FACTS ONLY</div>
         </div>
       </div>
       <button id="pw-close" aria-label="Close assistant" class="text-slate-500 hover:text-slate-200 transition-colors text-2xl leading-none shrink-0 px-1">&times;</button>
@@ -1078,7 +1079,7 @@
         fab.classList.add('pw-hidden');
         if (!greeted) {
           greeted = true;
-          addMsg('bot', "Hey \u2014 I'm Harrison's portfolio assistant. Ask me about the bin-picking cells, pick-rate metrics, vision setup, or tech stack.");
+          addMsg('bot', "Hey, I'm Harrison's portfolio assistant. I run on an AI server they built and host, not a cloud AI service. Ask me about the bin-picking cells, pick rates, vision setup, or tech stack.");
         }
         setTimeout(function () { input.focus(); }, 60);
       }
