@@ -672,6 +672,7 @@
           <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-violet-400">Prototyping &amp; CAD</h3>
           <div class="flex flex-wrap gap-2">
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Autodesk Fusion 360</span>
+            <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Autodesk Inventor</span>
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">3D Printing</span>
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">Arduino</span>
             <span class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderc text-xs font-mono text-slate-200">AI-Assisted Engineering</span>
@@ -916,7 +917,7 @@
 
         state.homingTimerId = setTimeout(() => {
           if (state.mode !== 'RECOVERING') return;
-          addLog('Homing CRX-10iA/L, LR Mate #1, LR Mate #2 & checking RoboDrill door interlock...', 'sys');
+          addLog('Homing CRX-10iA/L to home position...', 'sys');
         }, 1000);
 
         // Completion: purge + homing + re-scan done. Per controls-safety practice, clearing a
@@ -960,7 +961,7 @@
 
       // Initial boot logs
       addLog('Fanuc Web HMI simulator initialized (mock state machine).', 'sys');
-      addLog('Ethernet links ready: CRX-10iA/L, LR Mate #1, LR Mate #2, RoboDrill CNC.', 'ok');
+      addLog('Ethernet links ready: CRX-10iA/L.', 'ok');
       addLog('Press CELL START to begin simulated bin-picking cycles.', 'info');
       renderUI();
     })();
